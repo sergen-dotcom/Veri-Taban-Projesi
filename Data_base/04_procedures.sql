@@ -298,6 +298,11 @@ BEGIN
         RESIGNAL;
     END; -- herhangi bir adımda hata olursa (SIGNAL dahil) yapılan her şey geri alınır, hata da çağırana iletilir
 
+    IF p_kullanilacak_puan < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'HATA: Kullanılacak puan negatif olamaz.';
+    END IF; -- negatif puan verilirse ödenecek tutar artardı, transaction başlamadan engelleniyor
+
     START TRANSACTION;
 
     SELECT rezervasyon_id, gercek_cikis

@@ -180,7 +180,7 @@ INSERT INTO Oda (oda_no, kat, oda_tipi_id, durum) VALUES
 ('104', 1, 1, 'bos'),
 ('105', 1, 1, 'bakımda'),
 -- Kat 2: Deluxe Deniz Manzaralı (Oda Tipi: 2)
-('201', 2, 2, 'bos'),
+('201', 2, 2, 'dolu'),
 ('202', 2, 2, 'dolu'),
 ('203', 2, 2, 'bos'),
 ('204', 2, 2, 'bos'),
@@ -242,9 +242,9 @@ INSERT INTO OzelGun (etkinlik_adi, baslangic_tarihi, bitis_tarihi, fiyat_carpani
 
 -- 8b. KAMPANYA KODLARI
 INSERT INTO Kampanya (kod, indirim_orani, baslangic_tarihi, bitis_tarihi, kullanim_limiti, kullanim_sayisi) VALUES
-                                                                                                                ('KTU2026',      10.00, '2026-09-01', '2027-06-30', 100, 12),
+                                                                                                                ('KTU2026',      10.00, '2026-09-01', '2027-06-30', 100, 0),
                                                                                                                 ('YILBASI25',    25.00, '2026-12-01', '2026-12-31', 20,  0),
-                                                                                                                ('ERKENKUS',     15.00, '2026-10-01', '2027-01-31', 50,  8),
+                                                                                                                ('ERKENKUS',     15.00, '2026-10-01', '2027-01-31', 50,  0),
                                                                                                                 ('YAZ2026',      20.00, '2026-05-01', '2026-08-31', 50,  50), -- süresi dolmuş kampanya (test için)
                                                                                                                 ('HAKANHOCA',    30.00, '2026-01-01', '2027-12-31', 3,   3);  -- kullanım limiti dolmuş kampanya (test için)
 
@@ -551,6 +551,43 @@ INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES
                                                         (11, 70700.00, 'kart'),
                                                         (12, 70900.00, 'kart');
 
+-- 12b. GECMIS VERIYI TAMAMLAMA
+-- Rezervasyonlar 200'ün üzerine çıkarılırken konaklama/ödeme kayıtları birkaç örnekte kalmıştı.
+-- Eksikleri rezervasyonların kendisinden türetiyoruz, böylece tarihler ve tutarlar kendiliğinden tutarlı oluyor.
+
+-- (1) Tarihi geçmiş ama hâlâ açık görünen rezervasyonlar
+UPDATE Rezervasyon SET durum = 'tamamlandı'
+WHERE cikis_tarihi < CURDATE() AND durum = 'onaylı';   -- onaylanmış ve tarihi geçmiş: konaklamış sayılır
+
+UPDATE Rezervasyon SET durum = 'iptal'
+WHERE cikis_tarihi < CURDATE() AND durum = 'beklemede'; -- hiç onaylanmamış: gelmemiş sayılır
+
+-- (2) Tamamlanmış ama konaklama kaydı olmayan rezervasyonlara konaklama aç
+INSERT INTO Konaklama (rezervasyon_id, islem_yapan_personel_id, gercek_giris, gercek_cikis)
+SELECT r.id,
+       2,                                       -- kıdemli resepsiyonist
+       TIMESTAMP(r.giris_tarihi, '14:00:00'),
+       TIMESTAMP(r.cikis_tarihi, '11:00:00')
+FROM Rezervasyon r
+WHERE r.durum = 'tamamlandı'
+  AND NOT EXISTS (SELECT 1 FROM Konaklama k WHERE k.rezervasyon_id = r.id);
+
+-- (3) Ödemesi olmayan kapanmış konaklamalara ödeme ekle (gecelik fiyat x gece sayısı)
+INSERT INTO Odeme (konaklama_id, tutar, odeme_turu, tarih)
+SELECT k.id,
+       r.anlasilan_fiyat * DATEDIFF(r.cikis_tarihi, r.giris_tarihi),
+       IF(k.id % 3 = 0, 'nakit', 'kart'),
+       k.gercek_cikis
+FROM Konaklama k
+         JOIN Rezervasyon r ON r.id = k.rezervasyon_id
+WHERE k.gercek_cikis IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM Odeme o WHERE o.konaklama_id = k.id);
+
+-- (4) Elle girilen ödemelerin tarihini çıkış anına çek (yoksa hepsi betiğin çalıştığı güne düşüyordu)
+UPDATE Odeme o
+    JOIN Konaklama k ON k.id = o.konaklama_id
+    SET o.tarih = k.gercek_cikis
+WHERE k.gercek_cikis IS NOT NULL;
 
 -- 13. TEMIZLIK GOREVLERI
 INSERT INTO TemizlikGorevleri (oda_id, personel_id, oncelik, durum, tamamlanma_zamani) VALUES
@@ -627,7 +664,7 @@ INSERT INTO TemizlikGorevleri (oda_id, personel_id, oncelik, durum, tamamlanma_z
 -- 16. CHECK kısıtı testi: eksi tutarlı ödeme girilememeli
 -- INSERT INTO Odeme (konaklama_id, tutar, odeme_turu) VALUES (7, -500.00, 'nakit');
 
--- 17. Kampanya kodu kullanıldığında kullanım sayısının artmasını kontrol etmek için (KTU2026: 12 -> 13)
+-- 17. Kampanya kodu kullanıldığında kullanım sayısının artmasını kontrol etmek için (KTU2026: 0 -> 1)
 -- INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, anlasilan_fiyat, kampanya_id)
 -- VALUES (10, 4, '2027-03-10', '2027-03-12', 2, 1350.00, 1);
 -- SELECT kod, kullanim_sayisi, kullanim_limiti FROM Kampanya WHERE id = 1;

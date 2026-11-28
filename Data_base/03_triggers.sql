@@ -111,14 +111,13 @@ BEGIN
         VALUES (
                    'Rezervasyon',
                    'UPDATE',
-                   CONCAT('ID: ', OLD.id, ' | Durum: ', OLD.durum),
-                   CONCAT('ID: ', NEW.id, ' | Durum: ', NEW.durum),
+                   CONCAT('ID: ', OLD.id, ' | Oda: ', OLD.oda_id, ' | ', OLD.giris_tarihi, ' - ', OLD.cikis_tarihi, ' | Durum: ', OLD.durum),
+                   CONCAT('ID: ', NEW.id, ' | Oda: ', NEW.oda_id, ' | ', NEW.giris_tarihi, ' - ', NEW.cikis_tarihi, ' | Durum: ', NEW.durum),
                    NOW()
                );
     END IF;
 END //
--- Rezervasyon durum değişikliklerini eski ve yeni değerleriyle IslemLog tablosuna kaydeder.
-
+-- Rezervasyon durum değişikliklerini (onay, iptal, tamamlanma) eski ve yeni değerleriyle IslemLog tablosuna kaydeder.
 
 DROP TRIGGER IF EXISTS trg_hizmet_stok_dusumu//
 CREATE TRIGGER trg_hizmet_stok_dusumu
@@ -126,6 +125,11 @@ CREATE TRIGGER trg_hizmet_stok_dusumu
     FOR EACH ROW
 BEGIN
     DECLARE v_mevcut_stok INT DEFAULT NULL;
+
+    IF EXISTS (SELECT 1 FROM Konaklama WHERE id = NEW.konaklama_id AND gercek_cikis IS NOT NULL) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'HATA: Check-out yapılmış konaklamaya hizmet eklenemez.';
+    END IF;
 
     SELECT stok_miktari INTO v_mevcut_stok
     FROM HizmetEnvanter
@@ -142,8 +146,7 @@ BEGIN
         END IF;
     END IF;
 END //
--- Fiziksel ürün siparişlerinde envanterden stok düşer; yetersiz stokta işlemi engeller.
-
+-- Kapanmış konaklamaya hizmet eklenmesini engeller. Fiziksel ürün siparişlerinde envanterden stok düşer; yetersiz stokta işlemi engeller.
 
 DROP TRIGGER IF EXISTS trg_misafir_puan_artir//
 CREATE TRIGGER trg_misafir_puan_artir
@@ -264,5 +267,43 @@ BEGIN
 END //
 -- Kampanya kodu kullanılan rezervasyonlarda kodun geçerli olduğunu kontrol eder ve kullanım sayısını 1 artırır.
 -- Kontrol ve artırma tek UPDATE ile yapılıyor: koşullar sağlanmazsa hiçbir satır güncellenmez (ROW_COUNT() = 0) ve rezervasyon engellenir.
+
+
+DROP TRIGGER IF EXISTS trg_checkin_kontrol//
+CREATE TRIGGER trg_checkin_kontrol
+    BEFORE INSERT ON Konaklama
+    FOR EACH ROW
+BEGIN
+    IF NEW.gercek_cikis IS NULL AND NOT EXISTS (
+        SELECT 1 FROM Rezervasyon
+        WHERE id = NEW.rezervasyon_id
+          AND durum IN ('beklemede', 'onaylı')
+          AND CURDATE() >= giris_tarihi AND CURDATE() < cikis_tarihi
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'HATA: Rezervasyon check-in için uygun değil (iptal/tamamlanmış ya da tarihi gelmemiş).';
+    END IF;
+END //
+-- Check-in'e yalnızca geçerli (beklemede/onaylı) ve tarihi gelmiş rezervasyonlarda izin verir.
+
+
+DROP TRIGGER IF EXISTS trg_rezervasyon_ekleme_log//
+CREATE TRIGGER trg_rezervasyon_ekleme_log
+    AFTER INSERT ON Rezervasyon
+    FOR EACH ROW
+BEGIN
+    INSERT INTO IslemLog (tablo_adi, islem_turu, eski_deger, yeni_deger, zaman_damgasi)
+    VALUES (
+               'Rezervasyon',
+               'INSERT',
+               NULL,
+               CONCAT('ID: ', NEW.id, ' | Misafir: ', NEW.misafir_id, ' | Oda: ', NEW.oda_id,
+                      ' | ', NEW.giris_tarihi, ' - ', NEW.cikis_tarihi, ' | Durum: ', NEW.durum),
+               NOW()
+           );
+END //
+-- Yeni rezervasyonları IslemLog'a yazar. AFTER INSERT olduğu için çakışma/kapasite trigger'ı engellerse buraya hiç gelinmez.
+-- Rezervasyon ve ödeme kayıtları silinmiyor (iptal = durum güncellemesi), bu yüzden DELETE için ayrı log trigger'ı yok.
+
 
 DELIMITER ;
