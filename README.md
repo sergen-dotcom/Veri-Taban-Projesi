@@ -1,7 +1,7 @@
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
 ![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-brightgreen?style=for-the-badge&logo=springboot)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-brightgreen?style=for-the-badge&logo=springboot)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?style=for-the-badge&logo=mysql)
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
@@ -18,8 +18,10 @@ Bu proje; bir otelin **rezervasyon**, **konaklama**, **ek hizmet**, **temizlik**
 - [Veritabanı Mimarisi](#-veritabanı-mimarisi)
 - [ER Diyagramı](#-er-diyagramı)
 - [Veritabanı Tetikleyicileri (Triggers)](#-veritabanı-tetikleyicileri-triggers)
+- [Saklı Prosedürler, View'lar ve Transaction](#-saklı-prosedürler-viewlar-ve-transaction)
 - [Örnek Veri Seti (Mock Data) ve Test Laboratuvarı](#-örnek-veri-seti-mock-data-ve-test-laboratuvarı)
 - [Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
+- [İndeks Performans Karşılaştırması](#-i̇ndeks-performans-karşılaştırması)
 
 ---
 
@@ -50,13 +52,13 @@ Sistem, sürdürülebilirlik ve ölçeklenebilirlik ilkeleri doğrultusunda **Ka
 
 ## 🗄️ Veritabanı Mimarisi
 
-Sistem toplam **15 tablodan** oluşmakta olup, tablo ilişkileri ve bağımlılık sırasına göre **5 ana grupta** modellenmiştir:
+Sistem toplam **18 tablodan** oluşmakta olup, tablo ilişkileri ve bağımlılık sırasına göre **5 ana grupta** modellenmiştir:
 
 | Grup Sırası | Kategori | Tablolar |
 | :---: | :--- | :--- |
-| **1** | **Temel Tanım Tabloları** | `OdaTipi`, `Kullanici`, `EkHizmet` |
-| **2** | **İkincil Tablolar** | `HizmetEnvanter`, `Misafir`, `Personel` |
-| **3** | **Ana Operasyon & Fiyatlandırma** | `Oda`, `SezonFiyati`, `OzelGun`, `Rezervasyon`, `Konaklama` |
+| **1** | **Temel Tanım Tabloları** | `OdaTipi`, `Kullanici`, `EkHizmet`, `Olanak` |
+| **2** | **İkincil Tablolar** | `HizmetEnvanter`, `OdaTipiOlanak`, `Misafir`, `Personel` |
+| **3** | **Ana Operasyon & Fiyatlandırma** | `Oda`, `SezonFiyati`, `OzelGun`, `Kampanya`, `Rezervasyon`, `Konaklama` |
 | **4** | **Hizmet, Ödeme ve Görev Tabloları** | `KonaklamaHizmeti`, `Odeme`, `TemizlikGorevleri` |
 | **5** | **Denetim Kaydı (Audit Log)** | `IslemLog` |
 
@@ -72,7 +74,7 @@ Veritabanı tabloları arasındaki ilişkileri ve anahtar yapılarını göstere
 
 ## ⚡ Veritabanı Tetikleyicileri (Triggers)
 
-Otel operasyonlarının ve veri bütünlüğünün doğrudan veritabanı katmanında güvenceye alınması amacıyla `Data_base/03_triggers.sql` içerisinde **11 adet Trigger** tanımlanmıştır:
+Otel operasyonlarının ve veri bütünlüğünün doğrudan veritabanı katmanında güvenceye alınması amacıyla `Data_base/03_triggers.sql` içerisinde **14 adet Trigger** tanımlanmıştır:
 
 | No | Trigger Adı | Tablo & Tetikleme Zamanı | İş Kuralı ve Açıklama |
 | :---: | :--- | :--- | :--- |
@@ -81,12 +83,15 @@ Otel operasyonlarının ve veri bütünlüğünün doğrudan veritabanı katman�
 | **3** | `trg_checkin_oda_dolu` | `AFTER INSERT ON Konaklama` | Check-in yapıldığında odayı otomatik `'dolu'` durumuna geçirir. |
 | **4** | `trg_checkout_oda_temizlik` | `AFTER UPDATE ON Konaklama` | Check-out anında odayı `'temizlikte'` yapar ve `TemizlikGorevleri` tablosuna `'Acil'` görev açar. |
 | **5** | `trg_rezervasyon_islem_log` | `AFTER UPDATE ON Rezervasyon` | Rezervasyon durum değişikliklerini eski ve yeni değerleriyle `IslemLog` tablosuna kaydeder. |
-| **6** | `trg_hizmet_stok_dusumu` | `BEFORE INSERT ON KonaklamaHizmeti` | Fiziksel ürün siparişlerinde envanterden stok düşer; yetersiz stokta işlemi engeller. |
+| **6** | `trg_hizmet_stok_dusumu` | `BEFORE INSERT ON KonaklamaHizmeti` | Check-out yapılmış konaklamaya hizmet eklenmesini engeller; fiziksel ürün siparişlerinde envanterden stok düşer, yetersiz stokta işlemi engeller. |
 | **7** | `trg_misafir_puan_artir` | `AFTER INSERT ON Odeme` | Tahsil edilen ödeme tutarının %2'sini misafirin `toplam_puan` bakiyesine ekler. |
 | **8** | `trg_misafir_puan_kontrol_ve_log` | `BEFORE UPDATE ON Misafir` | Puan bakiyesinin sıfırın altına düşmesini engeller ve harcanan puanları `IslemLog`'a yazar. |
 | **9** | `trg_rezervasyon_kapasite_kontrol` | `BEFORE INSERT ON Rezervasyon` | Odanın maksimum kişi kapasitesini aşan rezervasyon denemelerini engeller. |
 | **10** | `trg_temizlik_bitti_oda_bos` | `AFTER UPDATE ON TemizlikGorevleri` | Temizlik görevi tamamlandığında odayı otomatik `'bos'` durumuna çekerek satışa açar. |
 | **11** | `trg_odeme_ekleme_log` | `AFTER INSERT ON Odeme` | Alınan her ödemeyi `IslemLog` tablosuna kaydeder. |
+| **12** | `trg_kampanya_kullanim` | `BEFORE INSERT ON Rezervasyon` | Kampanya kodunun geçerliliğini (tarih ve kullanım limiti) kontrol eder ve kullanım sayısını 1 artırır. |
+| **13** | `trg_checkin_kontrol` | `BEFORE INSERT ON Konaklama` | Yalnızca `beklemede`/`onaylı` ve tarihi gelmiş rezervasyonlara check-in yapılmasına izin verir. |
+| **14** | `trg_rezervasyon_ekleme_log` | `AFTER INSERT ON Rezervasyon` | Oluşturulan her rezervasyonu `IslemLog` tablosuna kaydeder. |
 
 ---
 
@@ -96,12 +101,17 @@ Otel operasyonlarının ve veri bütünlüğünün doğrudan veritabanı katman�
 
 | Nesne | Tür | Açıklama |
 | :--- | :--- | :--- |
-| `sp_bos_odalari_listele(giris, cikis, oda_tipi_id)` | Procedure | Verilen tarih aralığında çakışan rezervasyonu olmayan odaları listeler (`oda_tipi_id` NULL ise tüm tipler). |
-| `sp_konaklama_tutari_hesapla(konaklama_id, OUT oda, OUT hizmet, OUT toplam)` | Procedure | Her gece için o gecenin sezon fiyatını (özel gün çarpanıyla) ve ek hizmetleri toplayarak konaklama tutarını hesaplar. |
-| `sp_aylik_doluluk_gelir_raporu(yil, ay)` | Procedure | Aylık doluluk oranı ve gelir raporu üretir. |
-| `sp_checkout(konaklama_id, odeme_turu)` | Procedure + **Transaction** | Konaklamayı kapatır, ödemeyi alır, oda durumunu günceller ve rezervasyonu tamamlar; herhangi bir adım başarısız olursa tümü `ROLLBACK` ile geri alınır. |
+| `fn_oda_fiyati_hesapla` | Function | Gece gece sezon fiyatı ve özel gün çarpanıyla oda ücretini hesaplar. |
+| `sp_bos_odalari_listele` | Procedure | Tarih aralığı ve oda tipine göre boş odaları listeler. |
+| `sp_konaklama_tutari_hesapla` | Procedure | Konaklamanın toplam tutarını (oda + ek hizmetler) hesaplar. |
+| `sp_aylik_doluluk_gelir_raporu` | Procedure | Aylık doluluk oranı ve gelir raporu üretir. |
+| `sp_fiyat_teklifi` | Procedure | İndirimler uygulanmış fiyat teklifi hesaplar. |
+| `sp_rezervasyon_olustur` | Procedure + **Transaction** | Odayı kilitleyip rezervasyon oluşturur. |
+| `sp_rezervasyon_iptal` | Procedure + **Transaction** | İptal ücretini hesaplayıp rezervasyonu iptal eder. |
+| `sp_checkout` | Procedure + **Transaction** | Konaklamayı kapatır, ödemeyi alır, oda durumunu günceller; hata olursa tümü `ROLLBACK` edilir. |
 | `v_bugun_giris_cikis` | View | Bugün giriş ve çıkış yapacak misafirler. |
 | `v_oda_guncel_durum` | View | Oda bazında güncel durum ve son temizlik tarihi. |
+| `v_misafir_sadakat` | View | Misafirin sadakat seviyesi ve indirim oranı. |
 
 ---
 
@@ -112,7 +122,7 @@ Sistemin gerçek dünya şartlarında yük, çakışma ve raporlama testlerine t
 * **25 Oda (5 Kat):** 101-105 Standart, 201-205 Deluxe, 301-305 Aile Süiti, 401-405 Kral Dairesi, 501-505 Penthouse.
 * **60 Kullanıcı (5 Personel + 55 Misafir):** Gerçekçi Türk isimleri, TC/pasaport ve telefon numaraları. Sadakat puanı birikmiş VIP müşteri profilleri.
 * **212 Rezervasyon:** Zaman ekseninde çakışmayan; geçmiş tamamlanmış, aktif konaklayan, bugün giriş/çıkış bekleyen ve gelecek rezervasyonlar.
-* **15 Adet Hazır Test Senaryosu:** `02_data.sql` dosyasının 14. bölümünde, geliştirilen 10 trigger'ın her birini canlı olarak sınayan ve kısıtları (`SIGNAL 45000`) doğrulayan hazır test sorguları yer almaktadır.
+* **18 Adet Hazır Test Senaryosu:** `02_data.sql` dosyasının 14. bölümünde, trigger'ları canlı olarak sınayan ve kısıtları (`SIGNAL 45000`) doğrulayan hazır test sorguları yer almaktadır.
 
 ---
 
@@ -147,19 +157,22 @@ MySQL istemcisine bağlandıktan sonra şema dosyasını çalıştırın:
 SOURCE Data_base/01_schema.sql;
 ```
 
-### 4. Veritabanı Tetikleyicilerini (Triggers) Yükleme
+### 4. Örnek Test Verilerini Yükleme
+Gerçekçi otel operasyon simülasyonu ve test rezervasyonlarını yüklemek için:
+
+```sql
+SOURCE Data_base/02_data.sql;
+```
+
+### 5. Veritabanı Tetikleyicilerini (Triggers) Yükleme
 Tüm iş kuralları ve veri bütünlüğü kurallarını aktif etmek için:
 
 ```sql
 SOURCE Data_base/03_triggers.sql;
 ```
 
-### 5. Örnek Test Verilerini Yükleme
-Gerçekçi otel operasyon simülasyonu ve test rezervasyonlarını yüklemek için:
-
-```sql
-SOURCE Data_base/02_data.sql;
-```
+> [!IMPORTANT]
+> Örnek veri, trigger'lardan önce yüklenmelidir.
 
 ### 6. Saklı Prosedürleri ve View'ları Yükleme
 Boş oda arama, konaklama tutarı hesaplama, aylık rapor, check-out transaction'ı ve view'lar için:
@@ -175,6 +188,18 @@ SOURCE Data_base/05_views.sql;
 ```sql
 SOURCE Data_base/06_index_performans_testi.sql;
 ```
+
+---
+
+## 📈 İndeks Performans Karşılaştırması
+
+200.000 satırlık test tablolarında `EXPLAIN ANALYZE` ile ölçülmüştür (`06_index_performans_testi.sql`):
+
+| Sorgu | İndekssiz | İndeksli | Okunan Satır |
+| :--- | ---: | ---: | :--- |
+| Tarih aralığı (`giris_tarihi`) | 131 ms | 1,64 ms | 200.000 → 765 |
+| E-posta (`eposta`) | 85,9 ms | 0,011 ms | 200.000 → 1 |
+| Oda numarası (`oda_no`) | 94,1 ms | 0,014 ms | 200.000 → 1 |
 
 ---
 
