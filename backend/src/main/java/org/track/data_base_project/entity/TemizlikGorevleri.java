@@ -5,7 +5,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "TemizlikGorevleri")
@@ -24,38 +24,47 @@ public class TemizlikGorevleri {
     private Oda oda;
 
     @ManyToOne(fetch = FetchType.LAZY)//temizliğin hangi personelin yapıcağını belirtiyor.
-    @JoinColumn(name = "personel_id" , nullable = false)
+    @JoinColumn(name = "personel_id" , nullable = true)
     private Personel personel;
 
-    @Column(name = "gorev_tarihi", nullable = false)//temizlik hangi zamanda yapılıcak.
-    private LocalDate gorevTarihi;
-
-    @Enumerated(EnumType.STRING)//schema.sql de oncelik dusuk , orta , yuksek ve acil olarak tanımlanmış. default değer olarak orta
-    @Column(name = "oncelik", nullable = false)
-    private Oncelik oncelik = Oncelik.orta;
+    @Enumerated(EnumType.STRING)//schema.sql de düşük , normal , acil. default değer olarak normal
+    @Column(name = "oncelik", nullable=false)
+    private Oncelik oncelik = Oncelik.Normal;
 
     @Enumerated(EnumType.STRING)//burda da schema.sql durum enumu bekliyor , devam_ediyor ve tamamlandı default değer olarak bekliyor.
     @Column(name = "durum", nullable = false)
-    private Durum durum = Durum.bekliyor;
+    private Durum durum = Durum.Beklemede;
 
-    public TemizlikGorevleri(Oda oda, Personel personel, LocalDate gorevTarihi, Oncelik oncelik, Durum durum) {
+    @Column(name="atama_zamani",updatable = false)//görev sisteme düştü
+    private LocalDateTime atamaZamani;
+
+    @Column(name="tamamlanma_zamani")//temizlik bittiğinde doldurulur bitene kadar null dur.
+    private LocalDateTime tamamlanmaZamani;
+
+    @PrePersist//yeni görev olduğunda atama zamanı boşsa sistem oto. atar.
+    protected void onCreate(){
+        if(this.atamaZamani==null){
+            this.atamaZamani=LocalDateTime.now();
+        }
+
+    }
+
+    public TemizlikGorevleri(Oda oda, Personel personel , Oncelik oncelik, Durum durum) {
         this.oda = oda;
         this.personel = personel;
-        this.gorevTarihi = gorevTarihi;
-        this.oncelik = (oncelik != null) ? oncelik : Oncelik.orta;
-        this.durum = (durum != null) ? durum : Durum.bekliyor;
+        this.oncelik = (oncelik != null) ? oncelik : Oncelik.Normal;
+        this.durum = (durum != null) ? durum : Durum.Beklemede;
     }
 
     public enum Oncelik {
-        dusuk,
-        orta,
-        yuksek,
-        acil
+        Düşük,
+        Normal,
+        Acil
     }
 
     public enum Durum {
-        bekliyor,
-        devam_ediyor,
-        tamamlandi
+        Beklemede,
+        Yapılıyor,
+        Tamamlandı
     }
 }

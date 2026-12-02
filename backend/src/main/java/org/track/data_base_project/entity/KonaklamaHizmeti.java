@@ -30,12 +30,14 @@ public class KonaklamaHizmeti {
     @Column(name = "adet" , nullable = false)//kaç tane hizmet alındı örneğin 1 kola
     private Integer adet = 1;
 
-    @Column(name="siparis_zamani" , updatable = false)//hizmetin sipariş edildiği zamanı saat ve dakikayla tutar
-    private LocalDateTime siparisZamani;
+    @Column(name="tarih" , updatable = false)//hizmetin sipariş edildiği zamanı saat ve dakikayla tutar
+    private LocalDateTime tarih;
 
-    @PrePersist//INSERT anında sistemin anlık saatini siparisZamani alanına otomatik basar
+    @PrePersist//INSERT anında sistemin anlık saatini tarih alanına otomatik basar
     protected void onSiparis() {
-        this.siparisZamani = LocalDateTime.now();
+        if(this.tarih==null){
+            this.tarih=LocalDateTime.now();
+        }
     }
 
     public KonaklamaHizmeti(Konaklama konaklama , EkHizmet ekHizmet , Integer adet) {

@@ -26,36 +26,35 @@ public class IslemLog {
     @Column(name="islem_turu" , nullable = false)
     private IslemTuru islemTuru;
 
-    @Column(name = "kayit_id" , nullable = false)//işlem gören kaydın primary keyi
-    private Integer kayitId;
-
     @Column(name = "eski_deger" , columnDefinition = "TEXT")//değişiklikten önceki eski durumu TEXT nedeni uzun içerikler için kullanılır.
     private String eskiDeger;
 
     @Column(name="yeni_deger" , columnDefinition ="TEXT")//değişiklikten sonra ki yeni durum
     private String yeniDeger;
 
-    @Column(name = "zaman" , updatable = false)//log kaydının düştüğü zaman.
-    private LocalDateTime zaman;
+    @Column(name = "zaman_damgasi" , updatable = false)//log kaydının düştüğü zaman.
+    private LocalDateTime zamanDamgasi;
 
     
-    @PrePersist//kayıt oluşturulduğu anda sistem saatini otomatik basar
+    @PrePersist//kayıt veritabanına ilk kez eklenmeden hemen önce sistem saatini oto. atar.
     protected void onLog() {
-        this.zaman = LocalDateTime.now();
+        if(this.zamanDamgasi==null){
+            this.zamanDamgasi=LocalDateTime.now();
+        }
+
     }
 
     //özel constructor yeni log kaydı oluştururken kullanmak için
-    public IslemLog(String tabloAdi, IslemTuru islemTuru, Integer kayitId, String eskiDeger, String yeniDeger) {
+    public IslemLog(String tabloAdi , IslemTuru islemTuru , String eskiDeger , String yeniDeger) {
         this.tabloAdi = tabloAdi;
         this.islemTuru = islemTuru;
-        this.kayitId = kayitId;
         this.eskiDeger = eskiDeger;
         this.yeniDeger = yeniDeger;
     }
 
     public enum IslemTuru {
-        ekleme,
-        guncelleme,
-        silme
+        INSERT,
+        UPDATE,
+        DELETE
     }
 }

@@ -31,12 +31,14 @@ public class Odeme {
     @Column(name = "odeme_turu", nullable = false)
     private OdemeTuru odemeTuru;
 
-    @Column(name="odeme_zamani" , updatable=false)//ödemenin alındığı zaman tarih bilgilerini tutar
-    private LocalDateTime odemeZamani;
+    @Column(name="tarih" , updatable=false)//ödemenin alındığı zaman tarih bilgilerini tutar
+    private LocalDateTime tarih;
 
     @PrePersist
     protected void onOdeme() {
-        this.odemeZamani = LocalDateTime.now();
+        if(this.tarih==null){
+            this.tarih=LocalDateTime.now();
+        }
     }
 
     //yeni ödeme için kullanılacak değerler.
