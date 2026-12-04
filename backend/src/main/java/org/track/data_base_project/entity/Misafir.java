@@ -40,7 +40,7 @@ public class Misafir {
     @Column (name = "soyad", nullable = false ,length = 50)// misafirin soyadı
     private String soyad;
 
-    @Column(name = "toplam_puan") // Otel sadakat puanı 
+    @Column(name = "toplam_puan", insertable = false, updatable = false) // sadakat puanı, trigger yönetir
     private Integer toplamPuan=0; // toplamPuan = 0 yazmamızın sebebi toplamPuanın Integer bir nesne olmasıdır eğer bir değer girmezsek varsayılan değer olarak java null değerini koyar.
 
     // Özel constructor (id hariç, yeni kullanıcı oluştururken)

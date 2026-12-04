@@ -6,7 +6,8 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-@Entity 
+@Entity
+@org.hibernate.annotations.DynamicUpdate // sadece değişen kolonları günceller; trigger'ın yazdığı durum/stok ezilmez 
 @Getter 
 @Setter 
 @Table(name = "Oda")

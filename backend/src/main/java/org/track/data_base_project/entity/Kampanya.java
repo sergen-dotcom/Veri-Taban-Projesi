@@ -35,7 +35,7 @@ public class Kampanya {
     @Column(name = "kullanim_limiti" , nullable = false)
     private Integer kullanimLimiti;
 
-    @Column(name="kullanim_sayisi") // her kullanımda trigger ile 1 artıyor
+    @Column(name="kullanim_sayisi", insertable = false, updatable = false) // her kullanımda trigger ile 1 artıyor
     private Integer kullanimSayisi = 0;
 
     public Kampanya(String kod , BigDecimal indirimOrani , LocalDate baslangicTarihi , LocalDate bitisTarihi , Integer kullanimLimiti) {

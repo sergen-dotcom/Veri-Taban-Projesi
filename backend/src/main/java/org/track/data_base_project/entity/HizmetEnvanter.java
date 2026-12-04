@@ -7,7 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Table(name = "HizmetEnvanter") 
-@Entity 
+@Entity
+@org.hibernate.annotations.DynamicUpdate // sadece değişen kolonları günceller; trigger'ın yazdığı durum/stok ezilmez 
 @Getter 
 @Setter 
 @NoArgsConstructor 
