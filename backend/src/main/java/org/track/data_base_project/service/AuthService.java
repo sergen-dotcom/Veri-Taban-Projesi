@@ -12,6 +12,7 @@ import org.track.data_base_project.dto.*;
 import org.track.data_base_project.entity.*;
 import org.track.data_base_project.repository.*;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -26,13 +27,16 @@ public class AuthService {
 
     public TokenYaniti giris(GirisIstegi istek) {
         Kullanici kullanici = kullaniciRepository.findByEposta(istek.eposta())
-                .filter(k -> passwordEncoder.matches(istek.sifre(), k.getSifre()))
+                .filter(k -> bcryptSiniriIcinde(istek.sifre()) && passwordEncoder.matches(istek.sifre(), k.getSifre()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı"));
         return tokenUret(kullanici);
     }
 
     @Transactional // Kullanici + Misafir birlikte eklenir ya da hiçbiri eklenmez
     public TokenYaniti kayit(KayitIstegi istek) {
+        if (!bcryptSiniriIcinde(istek.sifre())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Şifre çok uzun (en fazla 72 bayt)");
+        }
         if (kullaniciRepository.existsByEposta(istek.eposta())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Bu e-posta zaten kayıtlı");
         }
@@ -41,6 +45,11 @@ public class AuthService {
         misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
                 istek.dogumTarihi(), istek.ad(), istek.soyad(), 0));
         return tokenUret(kullanici);
+    }
+
+    // BCrypt 72 bayttan uzun şifrede hata fırlatır (500); Türkçe harf 2 bayt olduğu için karakter değil bayt sayılır
+    private static boolean bcryptSiniriIcinde(String sifre) {
+        return sifre.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 
     private TokenYaniti tokenUret(Kullanici kullanici) {

@@ -44,6 +44,9 @@ public class SecurityConfig {
 
     @Bean
     SecretKey jwtAnahtari(@Value("${jwt.secret}") String secret) {
+        if (secret.getBytes(StandardCharsets.UTF_8).length < 32) { // HS256 en az 32 bayt ister; kısa anahtar ilk girişte değil açılışta fark edilsin
+            throw new IllegalStateException("JWT_SECRET en az 32 karakter olmalı");
+        }
         return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
