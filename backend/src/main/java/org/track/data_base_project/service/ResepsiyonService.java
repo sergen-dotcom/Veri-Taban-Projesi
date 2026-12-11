@@ -1,6 +1,5 @@
 package org.track.data_base_project.service;
 
-import lombok.RequiredArgsConstructor;
 import lombok.RequiredArgsConstructor;//final bağımlılıklar için otomatik constructor üretir
 import org.springframework.http.HttpStatus;// HTTP durum kodları için kullanılır
 import org.springframework.stereotype.Service;//Spring servis bileşeni anotasyonu
@@ -9,6 +8,9 @@ import org.springframework.web.server.ResponseStatusException;//kayıt bulunamad
 import org.track.data_base_project.dto.CheckInIstegi;// Check-in istek DTO
 import org.track.data_base_project.dto.CheckoutIstegi;// Check-out istek DTO
 import org.track.data_base_project.dto.KonaklamaHizmetIstegi;// Ek hizmet istek DTO
+import org.track.data_base_project.dto.KonaklamaHizmetYaniti;// yanıt DTO'ları: entity yerine döner, şifre hash'i sızmaz
+import org.track.data_base_project.dto.KonaklamaYaniti;
+import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.entity.*;//Konaklama , Rezervasyon , EkHizmet , KonaklamaHizmeti , TemizlikGorevleri , Kullanici
 import org.track.data_base_project.repository.*;//İlgili JPA repositoryleri ve StoredProcedureRepository
 import java.time.LocalDateTime;
@@ -27,11 +29,11 @@ public class ResepsiyonService {
     private final PersonelRepository personelRepository;
 
     @Transactional//Rezervasyon için Check-in kaydı açar.
-    public Konaklama checkInYap(Integer personelKullaniciId, CheckInIstegi istek) {
+    public KonaklamaYaniti checkInYap(Integer personelKullaniciId, CheckInIstegi istek) {
         Rezervasyon rezervasyon = rezervasyonRepository.findById(istek.rezervasyonId())// rezervasyonu bulur
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rezervasyon bulunamadı"));
 
-        Personel personel = personelRepository.findById(personelKullaniciId)// işlemi yapan personeli bulur
+        Personel personel = personelRepository.findByKullanici_Id(personelKullaniciId)// token'daki kullanıcı id'sine bağlı personeli bulur
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Personel kaydı bulunamadı"));
 
         Konaklama konaklama = new Konaklama();// yeni konaklama kaydı oluşturur
@@ -39,11 +41,11 @@ public class ResepsiyonService {
         konaklama.setIslemYapanPersonel(personel);// Check-in işlemini onaylayan personeli kaydeder.
         konaklama.setGercekGiris(LocalDateTime.now());// gerçekleşen check-in saatini yazar.
 
-        return konaklamaRepository.save(konaklama);// Kayıt sırasında trigger kontrolleri devreye girer
+        return KonaklamaYaniti.from(konaklamaRepository.save(konaklama));// Kayıt sırasında trigger kontrolleri devreye girer
     }
 
     @Transactional
-    public KonaklamaHizmeti ekHizmetEkle(Integer konaklamaId, KonaklamaHizmetIstegi istek) {
+    public KonaklamaHizmetYaniti ekHizmetEkle(Integer konaklamaId, KonaklamaHizmetIstegi istek) {
         Konaklama konaklama = konaklamaRepository.findById(konaklamaId)//konaklama kaydını bulur
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Konaklama bulunamadı"));
 
@@ -56,7 +58,7 @@ public class ResepsiyonService {
         kayit.setAdet(istek.adet());//Tüketilen adedi yazar
         kayit.setTarih(LocalDateTime.now());// Hizmetin eklendiği zamanı yazar
 
-        return konaklamaHizmetiRepository.save(kayit);// Trigger stok kontrolü yapar ve envanterden düşer
+        return KonaklamaHizmetYaniti.from(konaklamaHizmetiRepository.save(kayit));// Trigger stok kontrolü yapar ve envanterden düşer
     }
 
     public Map<String, Object> konaklamaTutariGetir(Integer konaklamaId){//Aktif konaklamanın anlık oda + ek hizmet toplam tutarını hesaplar
@@ -75,18 +77,19 @@ public class ResepsiyonService {
         return storedProcedureRepository.odaGuncelDurumListesi();
     }
 
-    public List<TemizlikGorevleri> temizlikGorevleriListele() {// Sistemdeki tüm oda temizlik görevlerini listeler
-        return temizlikGorevleriRepository.findAll();
+    @Transactional(readOnly = true)//DTO'ya çevirirken lazy oda/personel bilgisi okunabilsin
+    public List<TemizlikGoreviYaniti> temizlikGorevleriListele() {// Sistemdeki tüm oda temizlik görevlerini listeler
+        return temizlikGorevleriRepository.findAll().stream().map(TemizlikGoreviYaniti::from).toList();
     }
 
     @Transactional
-    public TemizlikGorevleri temizlikGoreviTamamla(Integer gorevId) {
+    public TemizlikGoreviYaniti temizlikGoreviTamamla(Integer gorevId) {
         TemizlikGorevleri gorev = temizlikGorevleriRepository.findById(gorevId)// Temizlik görevini bulur
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Temizlik görevi bulunamadı"));
 
         gorev.setDurum(TemizlikGorevleri.Durum.Tamamlandı);// Görev durumunu tamamlandı yapar trigger odayı 'bos' durumuna çeker
         gorev.setTamamlanmaZamani(LocalDateTime.now());// Temizliğin bittiği zamanı kaydeder
 
-        return temizlikGorevleriRepository.save(gorev);// Güncellenmiş görevi döndürür
+        return TemizlikGoreviYaniti.from(temizlikGorevleriRepository.save(gorev));// Güncellenmiş görevi döndürür
     }
 }

@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.*;//REST anotasyonları @RestCont
 import org.track.data_base_project.dto.CheckInIstegi;
 import org.track.data_base_project.dto.CheckoutIstegi;
 import org.track.data_base_project.dto.KonaklamaHizmetIstegi;
-import org.track.data_base_project.entity.Konaklama;
-import org.track.data_base_project.entity.KonaklamaHizmeti; 
-import org.track.data_base_project.entity.TemizlikGorevleri; 
+import org.track.data_base_project.dto.KonaklamaHizmetYaniti;
+import org.track.data_base_project.dto.KonaklamaYaniti;
+import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.service.ResepsiyonService;
 import java.util.Map;
 import java.util.List;
@@ -24,17 +24,17 @@ public class ResepsiyonController {
 
     @PostMapping("/checkin")//"checkin" adresine gelen HTTP POST isteklerini karşılar
     @ResponseStatus(HttpStatus.CREATED)//İşlem başarılı olduğunda Created durum kodu döner
-    public Konaklama checkInYap(
+    public KonaklamaYaniti checkInYap(
         @AuthenticationPrincipal Jwt jwt,//oturum açmış kullanıcının JWT token bilgilerini alır
         @Valid @RequestBody CheckInIstegi istek//istek gövdesinden (JSON) gelen veriyi doğrular ve nesneye dönüştürür
     ){
-        Integer personelId = Integer.parseInt(jwt.getSubject());//JWT içerisindeki personel id  tam sayıya çevirir
+        Integer personelId = Integer.parseInt(jwt.getSubject());//JWT subject = kullanıcı id; servis bunu personel kaydına çevirir
         return resepsiyonService.checkInYap(personelId, istek);//Personel Id ve istek verilerini servis katmanına gönderip sonucu döner
     }
 
     @PostMapping("/konaklamalar/{id}/hizmetler")
     @ResponseStatus(HttpStatus.CREATED)
-    public KonaklamaHizmeti ekHizmetEkle(
+    public KonaklamaHizmetYaniti ekHizmetEkle(
         @PathVariable("id") Integer konaklamaId,//Hizmet eklenecek konaklamanın IDsi
         @Valid @RequestBody KonaklamaHizmetIstegi istek// Hizmet ID ve adet bilgisi
     ){
@@ -65,12 +65,12 @@ public class ResepsiyonController {
     }
 
     @GetMapping("/temizlik")//tüm temizlik görevlerini listeleme ucu
-    public List<TemizlikGorevleri> temizlikGorevleriListele() {
+    public List<TemizlikGoreviYaniti> temizlikGorevleriListele() {
         return resepsiyonService.temizlikGorevleriListele();
     }
 
     @PatchMapping("/temizlik/{id}/tamamla")//Temizlik görevini tamamlama ucu
-    public TemizlikGorevleri temizlikGoreviTamamla(@PathVariable("id") Integer gorevId) {
+    public TemizlikGoreviYaniti temizlikGoreviTamamla(@PathVariable("id") Integer gorevId) {
         return resepsiyonService.temizlikGoreviTamamla(gorevId);
     }
 }

@@ -3,8 +3,10 @@ package org.track.data_base_project.service;
 import lombok.RequiredArgsConstructor;//final için oto constructor üretir
 import org.springframework.http.HttpStatus;//HTTP hata kodları için kullanılır
 import org.springframework.stereotype.Service;//spring service anotasyonudur
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;//kayıt bulunamadığında http hatası fırlatır
 import org.track.data_base_project.dto.RezervasyonIstegi;//Rezervasyon oluşturma dtosu
+import org.track.data_base_project.dto.RezervasyonYaniti;
 import org.track.data_base_project.entity.Misafir;//misafir entity sınıfıdr
 import org.track.data_base_project.entity.Rezervasyon;//rezervasyon entity sınıfıdır
 import org.track.data_base_project.repository.MisafirRepository;//kullanıcı id misafir profiline ulaşırız
@@ -58,8 +60,9 @@ public class MisafirRezervasyonService {
         return storedProcedureRepository.rezervasyonIptalEt(rezervasyonId);//iptal prosedürünü çalıştırır
     }
 
-    public List<Rezervasyon> kendiRezervasyonlarim(Integer kullaniciId){//giriş yapan misafirin geçmiş ve aktif tüm rezervasyonlarını listeler
+    @Transactional(readOnly = true)//DTO'ya çevirirken lazy oda bilgisi okunabilsin
+    public List<RezervasyonYaniti> kendiRezervasyonlarim(Integer kullaniciId){//giriş yapan misafirin geçmiş ve aktif tüm rezervasyonlarını listeler
         Misafir misafir = misafirGetir(kullaniciId);
-        return rezervasyonRepository.findByMisafir_Id(misafir.getId());
+        return rezervasyonRepository.findByMisafir_Id(misafir.getId()).stream().map(RezervasyonYaniti::from).toList();//entity yerine DTO: şifre hash'i JSON'a sızmaz
     }
 }
