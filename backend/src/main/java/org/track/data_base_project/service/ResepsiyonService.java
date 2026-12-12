@@ -10,6 +10,7 @@ import org.track.data_base_project.dto.CheckoutIstegi;// Check-out istek DTO
 import org.track.data_base_project.dto.KonaklamaHizmetIstegi;// Ek hizmet istek DTO
 import org.track.data_base_project.dto.KonaklamaHizmetYaniti;// yanıt DTO'ları: entity yerine döner, şifre hash'i sızmaz
 import org.track.data_base_project.dto.KonaklamaYaniti;
+import org.track.data_base_project.dto.RezervasyonYaniti;
 import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.entity.*;//Konaklama , Rezervasyon , EkHizmet , KonaklamaHizmeti , TemizlikGorevleri , Kullanici
 import org.track.data_base_project.repository.*;//İlgili JPA repositoryleri ve StoredProcedureRepository
@@ -27,6 +28,22 @@ public class ResepsiyonService {
     private final KonaklamaHizmetiRepository konaklamaHizmetiRepository;
     private final TemizlikGorevleriRepository temizlikGorevleriRepository;
     private final PersonelRepository personelRepository;
+
+    @Transactional(readOnly = true)
+    public List<RezervasyonYaniti> bekleyenRezervasyonlar() {// resepsiyonun onaylaması gereken rezervasyonlar
+        return rezervasyonRepository.findByDurum(Rezervasyon.Durum.beklemede).stream().map(RezervasyonYaniti::from).toList();
+    }
+
+    @Transactional
+    public RezervasyonYaniti rezervasyonOnayla(Integer rezervasyonId) {// beklemedeki rezervasyonu onaylar; değişiklik trg_rezervasyon_islem_log ile loglanır
+        Rezervasyon rezervasyon = rezervasyonRepository.findById(rezervasyonId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rezervasyon bulunamadı"));
+        if (rezervasyon.getDurum() != Rezervasyon.Durum.beklemede) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Sadece beklemedeki rezervasyon onaylanabilir");
+        }
+        rezervasyon.setDurum(Rezervasyon.Durum.onaylı);
+        return RezervasyonYaniti.from(rezervasyon);// transaction bitince UPDATE yazılır
+    }
 
     @Transactional//Rezervasyon için Check-in kaydı açar.
     public KonaklamaYaniti checkInYap(Integer personelKullaniciId, CheckInIstegi istek) {

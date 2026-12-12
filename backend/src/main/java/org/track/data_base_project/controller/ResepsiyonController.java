@@ -11,6 +11,7 @@ import org.track.data_base_project.dto.CheckoutIstegi;
 import org.track.data_base_project.dto.KonaklamaHizmetIstegi;
 import org.track.data_base_project.dto.KonaklamaHizmetYaniti;
 import org.track.data_base_project.dto.KonaklamaYaniti;
+import org.track.data_base_project.dto.RezervasyonYaniti;
 import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.service.ResepsiyonService;
 import java.util.Map;
@@ -21,6 +22,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ResepsiyonController {
     private final ResepsiyonService resepsiyonService;//Resepsiyon operasyon servisi
+
+    @GetMapping("/rezervasyonlar/bekleyen")//onay bekleyen rezervasyonlar
+    public List<RezervasyonYaniti> bekleyenRezervasyonlar() {
+        return resepsiyonService.bekleyenRezervasyonlar();
+    }
+
+    @PatchMapping("/rezervasyonlar/{id}/onayla")//beklemedeki rezervasyonu onaylar
+    public RezervasyonYaniti rezervasyonOnayla(@PathVariable("id") Integer rezervasyonId) {
+        return resepsiyonService.rezervasyonOnayla(rezervasyonId);
+    }
 
     @PostMapping("/checkin")//"checkin" adresine gelen HTTP POST isteklerini karşılar
     @ResponseStatus(HttpStatus.CREATED)//İşlem başarılı olduğunda Created durum kodu döner
