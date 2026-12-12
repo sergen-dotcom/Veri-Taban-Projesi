@@ -48,7 +48,7 @@ public class AuthService {
     }
 
     // BCrypt 72 bayttan uzun şifrede hata fırlatır (500); Türkçe harf 2 bayt olduğu için karakter değil bayt sayılır
-    private static boolean bcryptSiniriIcinde(String sifre) {
+    static boolean bcryptSiniriIcinde(String sifre) {
         return sifre.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 

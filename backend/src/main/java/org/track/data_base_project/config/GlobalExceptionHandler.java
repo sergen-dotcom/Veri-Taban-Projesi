@@ -19,7 +19,12 @@ public class GlobalExceptionHandler {
     public void veritabaniHatasi(DataAccessException e, HttpServletResponse yanit) throws IOException {
         if (NestedExceptionUtils.getMostSpecificCause(e) instanceof SQLException sql && sql.getSQLState() != null
                 && (sql.getSQLState().equals("45000") || sql.getSQLState().startsWith("23"))) {
-            yanit.sendError(HttpStatus.CONFLICT.value(), sql.getMessage());
+            String mesaj = switch (sql.getErrorCode()) {
+                case 1451 -> "Bu kayıt başka kayıtlarda kullanıldığı için silinemez"; // foreign key
+                case 1062 -> "Bu değerle bir kayıt zaten var"; // unique
+                default -> sql.getMessage();
+            };
+            yanit.sendError(HttpStatus.CONFLICT.value(), mesaj);
             return;
         }
         throw e; // beklenmeyen veritabanı hataları 500 olarak kalır
