@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YEŞİL GİRESUN HOTELS | Karadeniz • Giresun</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#071410',
+            charcoal: '#0B1E18',
+            emeraldDeep: '#1B4D3E',
+            emeraldSoft: '#2D6A4F',
+            ivory: '#F6F4EE',
+            gold: {
+              DEFAULT: '#C9A96E',
+              light: '#DFC28C',
+              dark: '#A8874D',
+              muted: 'rgba(201, 169, 110, 0.14)'
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F6F4EE;
+      color: #0B1E18;
+    }
+    .font-serif-luxury {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #071410;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9A96E;
+      border-radius: 999px;
+    }
+    /* Glass navbar & subtle borders */
+    .nav-scrolled {
+      background: rgba(7, 20, 16, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.22);
+    }
+    .hero-gradient {
+      background: linear-gradient(180deg, rgba(7, 20, 16, 0.78) 0%, rgba(11, 30, 24, 0.48) 45%, rgba(7, 20, 16, 0.92) 100%);
+    }
+    .gold-gradient-btn {
+      background: linear-gradient(135deg, #C9A96E 0%, #B39053 100%);
+      transition: all 0.25s ease;
+    }
+    .gold-gradient-btn:hover {
+      background: linear-gradient(135deg, #DFC28C 0%, #C9A96E 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -8px rgba(201, 169, 110, 0.45);
+    }
+    .luxury-card {
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .luxury-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 44px -18px rgba(7, 20, 16, 0.26);
+    }
+    @keyframes slideInToast {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInToast 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.35s ease forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-24 right-4 sm:right-6 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Ultra-Clean Navigation Bar (No Center Links) -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-obsidian/55 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Wordmark -->
+      <a href="#hero" onclick="showLandingView()" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-full border border-gold/75 flex items-center justify-center bg-charcoal/80 group-hover:bg-gold transition-colors">
+          <span class="font-serif-luxury text-gold group-hover:text-obsidian text-lg font-bold tracking-wider">YG</span>
+        </div>
+        <div class="leading-none">
+          <div class="font-serif-luxury text-white text-lg sm:text-2xl tracking-[0.18em] font-semibold">YEŞİL GİRESUN</div>
+          <div class="text-[9px] text-gold tracking-[0.34em] uppercase mt-0.5">HOTELS • Karadeniz</div>
+        </div>
+      </a>
+
+      <!-- Right Controls: Mode Badge + Rezervasyon + Auth / Panel -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- API Mode Toggle Pill -->
+        <button onclick="toggleApiMode()" id="api-mode-btn" title="Canlı Spring Boot API / Demo Modu Değiştir"
+          class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-charcoal/85 text-[11px] font-medium text-white/90 hover:border-gold/60 transition-colors">
+          <span id="api-mode-dot" class="w-2 h-2 rounded-full bg-gold"></span>
+          <span id="api-mode-label">Demo Modu</span>
+        </button>
+
+        <a href="#hero" onclick="showLandingView(); setTimeout(() => document.getElementById('hero-checkin')?.focus(), 200)"
+          class="hidden md:inline-flex items-center px-4 py-2 rounded-full border border-gold/40 text-gold-light hover:border-gold hover:text-gold text-xs uppercase tracking-wider font-medium transition-colors">
+          Rezervasyon Yap
+        </a>
+
+        <!-- Active User / Login Button -->
+        <div id="nav-auth-area" class="flex items-center gap-2">
+          <button onclick="openAuthModal()" class="gold-gradient-btn text-obsidian text-xs sm:text-[13px] font-semibold tracking-wider uppercase px-4 sm:px-5 py-2.5 rounded-full">
+            Giriş Yap / Panel
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== LANDING VIEW ==================== -->
+  <main id="landing-view" class="block">
+
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="relative min-h-[92vh] lg:min-h-screen flex flex-col justify-between pt-20">
+      <!-- Background Image: Lush Black Sea Coast & Highlands -->
+      <div class="absolute inset-0 z-0 overflow-hidden bg-obsidian">
+        <img
+          src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2000&q=85"
+          onerror="this.src='https://placehold.co/1920x1080/071410/C9A96E?text=YESIL+GIRESUN+HOTELS'"
+          alt="Yeşil Giresun Hotels Karadeniz Doğası ve Sahili"
+          class="w-full h-full object-cover object-center scale-105"
+        />
+        <div class="absolute inset-0 hero-gradient"></div>
+      </div>
+
+      <!-- Center Headline -->
+      <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center my-auto pt-12 pb-28 sm:pb-36">
+        <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-gold/45 bg-obsidian/60 backdrop-blur-sm text-gold text-[11px] uppercase tracking-[0.28em] mb-6">
+          <span>★ ★ ★ ★ ★</span>
+          <span>Karadeniz • Giresun</span>
+        </div>
+        <h1 class="font-serif-luxury text-4xl sm:text-6xl lg:text-7xl text-white font-medium leading-[1.08] tracking-tight">
+          Zümrüt Yaylalar ve <br class="hidden sm:block" />
+          <span class="italic text-gold-light">Karadeniz'in Huzuru</span>
+        </h1>
+        <p class="mt-6 max-w-2xl mx-auto text-sm sm:text-base text-white/80 font-light leading-relaxed">
+          Giresun Adası manzaralı süitlerimiz, sisle sarılı termal SPA alanlarımız ve fındık bahçeleriyle çevrili doğa içinde zamansız bir Karadeniz konaklamasına davetlisiniz.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a href="#odalar" class="gold-gradient-btn text-obsidian text-xs uppercase tracking-[0.18em] font-semibold px-7 py-3.5 rounded-full">
+            Odaları Keşfet
+          </a>
+          <button onclick="openAuthModal()" class="px-7 py-3.5 rounded-full border border-white/35 text-white hover:border-gold hover:text-gold transition-colors text-xs uppercase tracking-[0.18em] font-medium backdrop-blur-sm">
+            Yönetim &amp; Misafir Paneli
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Horizontal Reservation Search Bar -->
+      <div class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 -mb-14 sm:-mb-12">
+        <form onsubmit="handleHeroSearch(event)" class="bg-charcoal/95 backdrop-blur-xl border border-gold/30 rounded-2xl shadow-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-end">
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-gold mb-1.5 font-medium">Giriş Tarihi</label>
+            <input type="date" id="hero-checkin" required class="w-full bg-obsidian/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-gold mb-1.5 font-medium">Çıkış Tarihi</label>
+            <input type="date" id="hero-checkout" required class="w-full bg-obsidian/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-gold mb-1.5 font-medium">Kişi Sayısı</label>
+            <select id="hero-capacity" class="w-full bg-obsidian/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+              <option value="1">1 Misafir</option>
+              <option value="2" selected>2 Misafir</option>
+              <option value="3">3 Misafir</option>
+              <option value="4">4 Misafir</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-[0.2em] text-gold mb-1.5 font-medium">Oda Tipi</label>
+            <select id="hero-roomtype" class="w-full bg-obsidian/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+              <option value="">Tüm Oda Tipleri</option>
+              <option value="1">Standart Karadeniz Manzaralı</option>
+              <option value="2">Yayla Deluxe Suite</option>
+              <option value="3">Giresun Adası Penthouse</option>
+              <option value="4">Giresun Adası Kral Dairesi</option>
+            </select>
+          </div>
+          <button type="submit" class="gold-gradient-btn text-obsidian font-semibold text-xs uppercase tracking-[0.16em] py-3 px-4 rounded-xl w-full flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+            Müsait Odaları Ara
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. EDITORIAL ROOMS SHOWCASE -->
+    <section id="odalar" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span class="text-emeraldSoft text-xs uppercase tracking-[0.28em] font-semibold">Yeşil Giresun Konaklama</span>
+          <h2 class="font-serif-luxury text-4xl sm:text-5xl text-obsidian mt-2 font-medium">Oda ve Süit Koleksiyonumuz</h2>
+        </div>
+        <p class="max-w-md text-sm text-charcoal/70 leading-relaxed">
+          Doğal ahşap ve kestane dokuları, Giresun Adası manzaralı özel balkonlar ve şömineli süitlerle tasarlanmış odalarımızda size özel dinamik fiyat teklifini anında hesaplayın.
+        </p>
+      </div>
+
+      <div id="landing-rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- 3. EXPERIENCES & EXTRA SERVICES (KARADENİZ & GİRESUN) -->
+    <section id="deneyimler" class="bg-obsidian text-white py-24">
+      <div id="gastronomi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-gold text-xs uppercase tracking-[0.28em] font-semibold">Giresun Deneyimleri &amp; Ek Hizmetler</span>
+          <h2 class="font-serif-luxury text-4xl sm:text-5xl text-white mt-3 font-medium">Karadeniz'in Ruhunu Yaşayın</h2>
+          <p class="text-sm text-white/65 mt-4 leading-relaxed">
+            Resepsiyon üzerinden konaklamanıza tek tıkla tanımlanabilen seçkin Karadeniz deneyimlerimizle tatilinize unutulmaz anlar katın.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- SPA -->
+          <div class="luxury-card bg-charcoal rounded-2xl overflow-hidden border border-emeraldDeep/50 group">
+            <div class="h-52 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/600x400/0B1E18/C9A96E?text=Termal+SPA'"
+                alt="Sisle Sarılı Termal & SPA" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
+            </div>
+            <div class="p-6">
+              <div class="text-gold text-[10px] uppercase tracking-[0.24em] font-semibold">Wellness</div>
+              <h3 class="font-serif-luxury text-2xl text-white mt-1">Sisle Sarılı Termal &amp; SPA</h3>
+              <p class="text-xs text-white/65 mt-2 leading-relaxed">Çam ve okaliptüs aromalı termal havuz, geleneksel Türk hamamı ve fındık yağlı masaj terapileri.</p>
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                <span class="text-gold font-semibold">₺1.250'den itibaren</span>
+                <span class="text-white/50">Ek Hizmet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fine Dining -->
+          <div class="luxury-card bg-charcoal rounded-2xl overflow-hidden border border-emeraldDeep/50 group">
+            <div class="h-52 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/600x400/0B1E18/C9A96E?text=Karadeniz+Mutfagi'"
+                alt="Karadeniz Mutfağı & Fındıklı Fine Dining" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
+            </div>
+            <div class="p-6">
+              <div class="text-gold text-[10px] uppercase tracking-[0.24em] font-semibold">Gastronomi</div>
+              <h3 class="font-serif-luxury text-2xl text-white mt-1">Karadeniz &amp; Fındıklı Fine Dining</h3>
+              <p class="text-xs text-white/65 mt-2 leading-relaxed">Giresun'un tombul fındığıyla hazırlanan ödüllü tatlılar, taze Karadeniz balıkları ve yöresel lezzetler.</p>
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                <span class="text-gold font-semibold">₺1.800 / Kişi</span>
+                <span class="text-white/50">Ek Hizmet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highland Tours -->
+          <div class="luxury-card bg-charcoal rounded-2xl overflow-hidden border border-emeraldDeep/50 group">
+            <div class="h-52 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/600x400/0B1E18/C9A96E?text=Yayla+Turu'"
+                alt="Kümbet ve Kulakkaya Yaylası Doğa Turları" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
+            </div>
+            <div class="p-6">
+              <div class="text-gold text-[10px] uppercase tracking-[0.24em] font-semibold">Doğa &amp; Keşif</div>
+              <h3 class="font-serif-luxury text-2xl text-white mt-1">Kümbet &amp; Kulakkaya Yayla Turu</h3>
+              <p class="text-xs text-white/65 mt-2 leading-relaxed">Rehberli VIP araçlarla sis denizinin üzerinde yayla kahvaltısı, şelaleler ve çam ormanı yürüyüşü.</p>
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                <span class="text-gold font-semibold">₺2.400 / Tur</span>
+                <span class="text-white/50">Ek Hizmet</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIP Minibar -->
+          <div class="luxury-card bg-charcoal rounded-2xl overflow-hidden border border-emeraldDeep/50 group">
+            <div class="h-52 overflow-hidden relative">
+              <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=900&q=80"
+                onerror="this.src='https://placehold.co/600x400/0B1E18/C9A96E?text=Giresun+VIP+Set'"
+                alt="VIP Karadeniz Minibar" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-transparent to-transparent"></div>
+            </div>
+            <div class="p-6">
+              <div class="text-gold text-[10px] uppercase tracking-[0.24em] font-semibold">Oda Ayrıcalığı</div>
+              <h3 class="font-serif-luxury text-2xl text-white mt-1">Giresun Gurme &amp; Minibar</h3>
+              <p class="text-xs text-white/65 mt-2 leading-relaxed">Kavrulmuş Giresun fındığı, özel hasat siyah çay ve şömine başı ikram setiyle odaya hoş geldiniz.</p>
+              <div class="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                <span class="text-gold font-semibold">₺950 / Set</span>
+                <span class="text-white/50">Ek Hizmet</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LOYALTY CLUB BANNER -->
+    <section id="sadakat" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <div class="relative rounded-3xl overflow-hidden bg-charcoal text-white p-8 sm:p-14 border border-gold/30 shadow-2xl">
+        <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-emeraldSoft/25 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7">
+            <span class="text-gold text-xs uppercase tracking-[0.28em] font-semibold">Yeşil Giresun Privé Sadakat Kulübü</span>
+            <h2 class="font-serif-luxury text-4xl sm:text-5xl text-white mt-3 font-medium leading-tight">
+              Her Konaklamada Puan Kazanın, <span class="italic text-gold-light">Karadeniz Ayrıcalıklarını</span> Keşfedin
+            </h2>
+            <p class="text-sm text-white/75 mt-4 leading-relaxed max-w-xl">
+              Check-out işlemlerinizde otomatik tanımlanan sadakat puanlarınızla sonraki rezervasyonlarınızda anında VIP indirim oranı uygulayın.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <button onclick="openAuthModal()" class="gold-gradient-btn text-obsidian text-xs font-semibold uppercase tracking-[0.16em] px-6 py-3 rounded-full">
+                Kulübe Katıl / Giriş Yap
+              </button>
+              <button onclick="quickDemoLogin('yonetici')" class="px-6 py-3 rounded-full border border-gold/40 text-gold hover:bg-gold/10 text-xs font-medium uppercase tracking-[0.16em] transition-colors">
+                Sadakat Raporunu Gör (Yönetici)
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+            <div class="bg-obsidian/70 border border-white/10 rounded-2xl p-5 flex items-center justify-between">
+              <div>
+                <div class="text-white/60 text-[11px] uppercase tracking-widest">Silver Tier</div>
+                <div class="font-serif-luxury text-2xl text-white mt-0.5">0 - 499 Puan</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold">%5 İndirim</span>
+            </div>
+            <div class="bg-obsidian/70 border border-gold/40 rounded-2xl p-5 flex items-center justify-between">
+              <div>
+                <div class="text-gold text-[11px] uppercase tracking-widest">Gold Tier</div>
+                <div class="font-serif-luxury text-2xl text-white mt-0.5">500 - 1.499 Puan</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gold/20 text-gold text-xs font-semibold">%10 İndirim</span>
+            </div>
+            <div class="bg-obsidian/70 border border-gold/70 rounded-2xl p-5 flex items-center justify-between">
+              <div>
+                <div class="text-gold-light text-[11px] uppercase tracking-widest">Platinum VIP</div>
+                <div class="font-serif-luxury text-2xl text-white mt-0.5">1.500+ Puan</div>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-gold text-obsidian text-xs font-semibold">%15 İndirim</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FOOTER -->
+    <footer class="bg-obsidian text-white/70 border-t border-emeraldDeep/40 py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+        <div class="md:col-span-2">
+          <div class="font-serif-luxury text-2xl sm:text-3xl text-white tracking-[0.18em]">YEŞİL GİRESUN <span class="text-gold">HOTELS</span></div>
+          <p class="text-xs text-white/55 mt-3 max-w-md leading-relaxed">
+            Karadeniz Teknik Üniversitesi Yazılım Mühendisliği Veritabanı Yönetim Sistemleri projesi kapsamında Spring Boot + MySQL altyapısı için tasarlanmış lüks otel rezervasyon ve yönetim arayüzü.
+          </p>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-4">Hızlı Erişim</div>
+          <ul class="space-y-2 text-xs">
+            <li><a href="#odalar" class="hover:text-gold transition-colors">Odalar ve Süitler</a></li>
+            <li><a href="#deneyimler" class="hover:text-gold transition-colors">Yayla &amp; SPA Deneyimleri</a></li>
+            <li><a href="#sadakat" class="hover:text-gold transition-colors">Sadakat Programı</a></li>
+            <li><button onclick="openAuthModal()" class="hover:text-gold transition-colors">Giriş / Yönetim Paneli</button></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-[0.2em] text-gold font-semibold mb-4">İletişim</div>
+          <ul class="space-y-2 text-xs text-white/55">
+            <li>Adres: <span class="text-white/80">Sahil Yolu, Merkez / Giresun</span></li>
+            <li>E-posta: <span class="text-white/80">info@yesilgiresunhotels.com</span></li>
+            <li>API Adresi: <span class="text-white/80 font-mono">localhost:8080</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/45">
+        <span>© 2026 Yeşil Giresun Hotels — Karadeniz • Giresun</span>
+        <span>Spring Boot JWT &amp; MySQL Powered</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== ROLE-BASED WORKSPACE PANEL VIEW ==================== -->
+  <section id="panel-view" class="hidden min-h-screen bg-[#ECE9E0] pt-24 pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Workspace Header & Role Switcher -->
+      <div class="bg-obsidian text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-gold/25 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="px-3 py-1 rounded-full bg-gold/20 border border-gold/40 text-gold text-[10px] uppercase tracking-[0.22em] font-semibold" id="panel-role-badge">MİSAFİR</span>
+            <span class="text-xs text-white/60" id="panel-user-email">misafir@otel.com</span>
+            <button onclick="toggleApiMode()" class="text-[11px] underline text-gold-light hover:text-gold" id="panel-api-status">Demo Modu Aktif</button>
+          </div>
+          <h1 id="panel-header-title" class="font-serif-luxury text-3xl sm:text-4xl text-white mt-2">Yeşil Giresun Hotels Yönetim Paneli</h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="switchPanelRole('misafir')" id="tab-btn-misafir" class="hidden px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all border border-white/15">Misafir Paneli</button>
+          <button onclick="switchPanelRole('resepsiyon')" id="tab-btn-resepsiyon" class="hidden px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all border border-white/15">Resepsiyon</button>
+          <button onclick="switchPanelRole('yonetici')" id="tab-btn-yonetici" class="hidden px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all border border-white/15">Yönetici</button>
+          <button onclick="showLandingView()" class="px-4 py-2 rounded-full text-xs font-medium text-white/75 hover:text-white border border-white/15">← Vitrine Dön</button>
+          <button onclick="logout()" class="px-4 py-2 rounded-full text-xs font-semibold bg-red-500/20 text-red-300 border border-red-400/30 hover:bg-red-500/30">Çıkış</button>
+        </div>
+      </div>
+
+      <!-- 1. MİSAFİR PANELİ -->
+      <div id="panel-misafir" class="hidden space-y-8 animate-fade-up">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-black/5">
+          <h2 class="font-serif-luxury text-3xl text-obsidian mb-1">Müsait Oda Ara &amp; Fiyat Teklifi</h2>
+          <p class="text-xs text-charcoal/60 mb-6">Tarih aralığını seçerek canlı API (<code>GET /api/misafir/odalar/bos</code>) veya demo üzerinden müsait odaları görüntüleyin.</p>
+
+          <form onsubmit="guestSearchRooms(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end mb-8">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Giriş Tarihi</label>
+              <input type="date" id="guest-checkin" required class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Çıkış Tarihi</label>
+              <input type="date" id="guest-checkout" required class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Kapasite</label>
+              <select id="guest-capacity" class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold">
+                <option value="1">1 Kişi</option>
+                <option value="2" selected>2 Kişi</option>
+                <option value="3">3 Kişi</option>
+                <option value="4">4 Kişi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Oda Tipi</label>
+              <select id="guest-roomtype" class="w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold">
+                <option value="">Tümü</option>
+                <option value="1">Standart Karadeniz Manzaralı</option>
+                <option value="2">Yayla Deluxe Suite</option>
+                <option value="3">Giresun Adası Penthouse</option>
+                <option value="4">Giresun Adası Kral Dairesi</option>
+              </select>
+            </div>
+            <button type="submit" class="gold-gradient-btn text-obsidian font-semibold text-xs uppercase tracking-wider py-3 px-4 rounded-xl">Odaları Listele</button>
+          </form>
+
+          <div id="guest-available-rooms" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-black/5">
+          <div class="flex items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="font-serif-luxury text-3xl text-obsidian">Rezervasyonlarım</h2>
+              <p class="text-xs text-charcoal/60">Aktif ve geçmiş konaklama talepleriniz</p>
+            </div>
+            <button type="button" id="btn-refresh-guest-res" onclick="refreshGuestReservations()"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-gold/40 bg-ivory hover:bg-gold/15 hover:border-gold text-obsidian text-xs font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+              <svg class="w-3.5 h-3.5 text-gold-dark refresh-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span class="refresh-label">Yenile</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-black/10 text-[11px] uppercase tracking-wider text-charcoal/55">
+                  <th class="py-3 pr-4">Rez ID</th>
+                  <th class="py-3 pr-4">Oda</th>
+                  <th class="py-3 pr-4">Giriş / Çıkış</th>
+                  <th class="py-3 pr-4">Tutar</th>
+                  <th class="py-3 pr-4">Durum</th>
+                  <th class="py-3 text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="guest-reservations-tbody" class="divide-y divide-black/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. RESEPSİYON PANELİ -->
+      <div id="panel-resepsiyon" class="hidden space-y-8 animate-fade-up">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Onay Bekleyen Rezervasyonlar</h2>
+                <p class="text-[11px] text-charcoal/55"><code>GET /api/resepsiyon/rezervasyonlar/bekleyen</code></p>
+              </div>
+              <button type="button" id="btn-refresh-rec" onclick="refreshReceptionPanel()"
+                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gold/40 bg-ivory hover:bg-gold/15 hover:border-gold text-obsidian text-[11px] font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                <svg class="w-3.5 h-3.5 text-gold-dark refresh-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span class="refresh-label">Yenile</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55">
+                    <th class="py-2 pr-3">ID</th>
+                    <th class="py-2 pr-3">Misafir</th>
+                    <th class="py-2 pr-3">Oda</th>
+                    <th class="py-2 pr-3">Tarih</th>
+                    <th class="py-2 text-right">Onayla</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-pending-tbody" class="divide-y divide-black/5"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Temizlik Görevleri</h2>
+                <p class="text-[11px] text-charcoal/55"><code>GET /api/resepsiyon/temizlik</code></p>
+              </div>
+              <span id="rec-hk-pending-badge" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wider">0 Bekleyen</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55">
+                    <th class="py-2 pr-3">Görev</th>
+                    <th class="py-2 pr-3">Oda No</th>
+                    <th class="py-2 pr-3">Durum</th>
+                    <th class="py-2 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-housekeeping-tbody" class="divide-y divide-black/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="font-serif-luxury text-2xl text-obsidian">Anlık Oda Durumu</h2>
+              <p class="text-[11px] text-charcoal/55"><code>bos</code> · <code>dolu</code> · <code>temizlikte</code> · <code>bakımda</code></p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-[11px]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Boş</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Dolu</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Temizlikte</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Bakımda</span>
+            </div>
+          </div>
+          <div id="rec-rooms-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+          <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Bugünkü Giriş / Çıkış &amp; Aktif Konaklamalar</h2>
+          <p class="text-[11px] text-charcoal/55 mb-4">Ek hizmet ekleme, tutar hesaplama ve check-out işlemleri</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55">
+                  <th class="py-2 pr-3">Konaklama ID</th>
+                  <th class="py-2 pr-3">Misafir</th>
+                  <th class="py-2 pr-3">Oda</th>
+                  <th class="py-2 pr-3">Ek Hizmetler</th>
+                  <th class="py-2 pr-3">Güncel Tutar</th>
+                  <th class="py-2 text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="rec-stays-tbody" class="divide-y divide-black/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. YÖNETİCİ PANELİ -->
+      <div id="panel-yonetici" class="hidden space-y-8 animate-fade-up">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-obsidian text-white rounded-2xl p-6 border border-gold/25">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gold">Aylık Doluluk Oranı</div>
+            <div class="font-serif-luxury text-4xl mt-2" id="kpi-occupancy">%84.6</div>
+            <div class="text-[11px] text-emerald-400 mt-1">↑ %6.2 geçen aya göre</div>
+          </div>
+          <div class="bg-obsidian text-white rounded-2xl p-6 border border-gold/25">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gold">Toplam Aylık Gelir</div>
+            <div class="font-serif-luxury text-4xl mt-2" id="kpi-revenue">₺1.428.500</div>
+            <div class="text-[11px] text-white/55 mt-1">Oda + Ek Hizmetler</div>
+          </div>
+          <div class="bg-obsidian text-white rounded-2xl p-6 border border-gold/25">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gold">Aktif Sadakat Üyesi</div>
+            <div class="font-serif-luxury text-4xl mt-2" id="kpi-loyalty-count">3 Misafir</div>
+            <div class="text-[11px] text-white/55 mt-1">GET /api/yonetim/sadakat</div>
+          </div>
+          <div class="bg-obsidian text-white rounded-2xl p-6 border border-gold/25">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gold">Denetim Logları</div>
+            <div class="font-serif-luxury text-4xl mt-2" id="kpi-logs-count">5 Kayıt</div>
+            <div class="text-[11px] text-white/55 mt-1">MySQL Trigger Kayıtları</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+            <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Aylık Gelir Dağılımı</h2>
+            <p class="text-[11px] text-charcoal/55 mb-5">Son 6 ay (bin ₺)</p>
+            <div id="admin-revenue-chart" class="h-48 flex items-end justify-between gap-3 pt-4 px-2 border-b border-black/10"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Misafir Sadakat Raporu</h2>
+                <p class="text-[11px] text-charcoal/55"><code>GET /api/yonetim/sadakat</code></p>
+              </div>
+              <button type="button" id="btn-refresh-admin" onclick="refreshAdminPanel()"
+                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gold/40 bg-ivory hover:bg-gold/15 hover:border-gold text-obsidian text-[11px] font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                <svg class="w-3.5 h-3.5 text-gold-dark refresh-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span class="refresh-label">Yenile</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55">
+                    <th class="py-2 pr-3">Misafir</th>
+                    <th class="py-2 pr-3">E-posta</th>
+                    <th class="py-2 pr-3">Seviye</th>
+                    <th class="py-2 pr-3">Toplam Harcama</th>
+                    <th class="py-2 text-right">Sadakat Puanı</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-loyalty-tbody" class="divide-y divide-black/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+            <div>
+              <h2 class="font-serif-luxury text-2xl text-obsidian">Sistem Tanımları (CRUD Yönetimi)</h2>
+              <p class="text-[11px] text-charcoal/55"><code>/api/yonetim/{oda-tipleri|odalar|sezon-fiyatlari|ek-hizmetler|personeller}</code></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchCrudTab('oda-tipleri')" data-crud="oda-tipleri" class="crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian text-gold">Oda Tipleri</button>
+              <button onclick="switchCrudTab('odalar')" data-crud="odalar" class="crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/5 text-charcoal">Odalar</button>
+              <button onclick="switchCrudTab('ek-hizmetler')" data-crud="ek-hizmetler" class="crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/5 text-charcoal">Ek Hizmetler</button>
+              <button onclick="switchCrudTab('personeller')" data-crud="personeller" class="crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/5 text-charcoal">Personeller</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead id="admin-crud-thead" class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55"></thead>
+              <tbody id="admin-crud-tbody" class="divide-y divide-black/5"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-black/5">
+          <h2 class="font-serif-luxury text-2xl text-obsidian mb-1">Veritabanı Trigger Denetim Logları</h2>
+          <p class="text-[11px] text-charcoal/55 mb-4"><code>GET /api/yonetim/loglar</code></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-black/10 text-[10px] uppercase tracking-wider text-charcoal/55">
+                  <th class="py-2 pr-3">Log ID</th>
+                  <th class="py-2 pr-3">Tablo</th>
+                  <th class="py-2 pr-3">İşlem</th>
+                  <th class="py-2 pr-3">Detay</th>
+                  <th class="py-2 text-right">Tarih</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-tbody" class="divide-y divide-black/5"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-sm">
+    <div class="bg-charcoal text-white border border-gold/35 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-fade-up">
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-white/50 hover:text-gold text-xl leading-none">✕</button>
+
+      <div class="text-center mb-6">
+        <div class="font-serif-luxury text-2xl sm:text-3xl text-white tracking-[0.16em]">YEŞİL GİRESUN <span class="text-gold">HOTELS</span></div>
+        <p class="text-xs text-white/60 mt-1">Misafir, Resepsiyon &amp; Yönetici Girişi</p>
+      </div>
+
+      <div class="mb-5 p-3 rounded-xl bg-obsidian/80 border border-white/10 flex items-center justify-between gap-2 text-[11px]">
+        <span class="text-white/70">Bağlantı Modu:</span>
+        <button onclick="toggleApiMode()" id="modal-api-toggle" class="px-3 py-1 rounded-full bg-gold/20 text-gold border border-gold/40 font-semibold">Demo Modu</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mb-5 bg-obsidian/70 p-1 rounded-xl">
+        <button onclick="switchAuthTab('login')" id="auth-tab-login" class="py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all">Giriş Yap</button>
+        <button onclick="switchAuthTab('register')" id="auth-tab-register" class="py-2 rounded-lg text-xs font-semibold text-white/70 hover:text-white transition-all">Yeni Kayıt</button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">E-posta</label>
+          <input type="email" id="login-email" required placeholder="ornek@eposta.com" class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">Şifre</label>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-gold" />
+        </div>
+        <button type="submit" class="w-full gold-gradient-btn text-obsidian font-semibold text-xs uppercase tracking-widest py-3 rounded-xl">Giriş Yap</button>
+      </form>
+
+      <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">Ad</label>
+            <input type="text" id="reg-ad" required class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">Soyad</label>
+            <input type="text" id="reg-soyad" required class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">E-posta</label>
+          <input type="email" id="reg-email" required class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase tracking-widest text-gold mb-1">Şifre</label>
+          <input type="password" id="reg-password" required class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <button type="submit" class="w-full gold-gradient-btn text-obsidian font-semibold text-xs uppercase tracking-widest py-3 rounded-xl">Kayıt Ol</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT / SERVICE MODAL ==================== -->
+  <div id="action-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-fade-up">
+      <button onclick="closeActionModal()" class="absolute top-5 right-5 text-charcoal/40 hover:text-obsidian text-xl leading-none">✕</button>
+      <div id="action-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ROOM GALLERY LIGHTBOX MODAL ==================== -->
+  <div id="room-gallery-modal" onclick="handleGalleryBackdropClick(event)" class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-6 bg-obsidian/90 backdrop-blur-md">
+    <div class="relative w-full max-w-5xl bg-charcoal text-white border border-gold/35 rounded-3xl shadow-2xl overflow-hidden animate-fade-up flex flex-col lg:flex-row max-h-[92vh]">
+      <!-- Close Button -->
+      <button type="button" onclick="closeRoomGallery()" aria-label="Galeriyi Kapat"
+        class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-obsidian/80 border border-white/20 text-white hover:border-gold hover:text-gold flex items-center justify-center text-lg transition-colors">
+        ✕
+      </button>
+
+      <!-- Left: Photo Stage & Thumbnails -->
+      <div class="lg:w-3/5 bg-obsidian flex flex-col justify-between">
+        <div class="relative aspect-[16/10] sm:aspect-[16/10] w-full overflow-hidden bg-black">
+          <img id="gallery-main-image" src="" alt="Oda Görseli"
+            class="w-full h-full object-cover transition-opacity duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent pointer-events-none"></div>
+
+          <!-- Caption -->
+          <div id="gallery-caption" class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-sm border border-white/15 text-[11px] text-gold-light font-medium max-w-[70%] truncate">
+            Geniş Yatak Odası
+          </div>
+
+          <!-- Prev / Next Arrows -->
+          <button type="button" onclick="changeGalleryImage(-1)" aria-label="Önceki Görsel"
+            class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 border border-white/25 text-white hover:bg-gold hover:text-obsidian hover:border-gold flex items-center justify-center transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" onclick="changeGalleryImage(1)" aria-label="Sonraki Görsel"
+            class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-obsidian/75 border border-white/25 text-white hover:bg-gold hover:text-obsidian hover:border-gold flex items-center justify-center transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <div id="gallery-counter" class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-obsidian/80 border border-white/15 text-[11px] text-white/90 font-medium">
+            1 / 4
+          </div>
+        </div>
+
+        <!-- Thumbnail Strip -->
+        <div id="gallery-thumbnails" class="p-3 sm:p-4 bg-obsidian border-t border-white/10 flex items-center gap-2.5 overflow-x-auto"></div>
+      </div>
+
+      <!-- Right: Room Details -->
+      <div class="lg:w-2/5 p-6 sm:p-7 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-gold text-[10px] uppercase tracking-[0.22em] font-semibold">
+            <span id="gallery-room-capacity">Max 2 Misafir</span>
+          </div>
+          <h3 id="gallery-room-title" class="font-serif-luxury text-3xl text-white mt-3 font-medium leading-tight">Oda Adı</h3>
+          <p id="gallery-room-desc" class="text-xs sm:text-sm text-white/70 mt-3 leading-relaxed"></p>
+
+          <div class="mt-5">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold mb-2.5">Oda Ayrıcalıkları</div>
+            <div id="gallery-room-amenities" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-white/10">
+          <div id="gallery-price-box" class="mb-4 flex items-baseline justify-between gap-2">
+            <div>
+              <span id="gallery-price-label" class="block text-[10px] uppercase tracking-wider text-white/50">Gecelik Başlangıç</span>
+              <span id="gallery-price-value" class="font-serif-luxury text-3xl font-bold text-gold-light">₺0</span>
+            </div>
+            <span id="gallery-price-note" class="text-[11px] text-white/55"></span>
+          </div>
+          <button type="button" id="gallery-cta-btn" onclick="proceedFromGallery()"
+            class="w-full gold-gradient-btn text-obsidian text-xs font-semibold uppercase tracking-[0.16em] py-3.5 rounded-xl">
+            Bu Odayı Seç / Rezervasyon Oluştur
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECEPTION ROOM STATUS MODAL ==================== -->
+  <div id="room-status-modal" onclick="handleStatusModalBackdropClick(event)" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-obsidian/80 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl relative animate-fade-up border border-black/5">
+      <button type="button" onclick="closeRoomStatusModal()" aria-label="Kapat"
+        class="absolute top-4 right-4 text-charcoal/40 hover:text-obsidian text-xl leading-none">✕</button>
+      <div class="text-[10px] uppercase tracking-[0.22em] text-emeraldSoft font-semibold">Anlık Oda Durumu</div>
+      <h3 id="status-modal-title" class="font-serif-luxury text-3xl text-obsidian mt-1 font-semibold">Oda 101</h3>
+      <p class="text-xs text-charcoal/60 mt-1 mb-5">Mevcut durum: <span id="status-modal-current" class="font-bold uppercase">BOS</span></p>
+      <div class="grid grid-cols-2 gap-3" id="status-modal-options"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8080';
+    let useLiveApi = false;
+    let activeCrudTab = 'oda-tipleri';
+
+    const DEMO_ACCOUNTS = {
+      misafir: { email: 'hakan.aydin@ktu.edu.tr', password: 'password', rol: 'misafir', ad: 'Hakan Aydın' },
+      resepsiyon: { email: 'selin.aksoy@otel.com', password: 'password', rol: 'resepsiyon', ad: 'Selin Aksoy' },
+      yonetici: { email: 'ahmet.celik@otel.com', password: 'password', rol: 'yonetici', ad: 'Ahmet Çelik' }
+    };
+
+    let state = {
+      user: JSON.parse(localStorage.getItem('yg_user') || 'null'),
+      token: localStorage.getItem('yg_token') || null,
+      roomTypes: [
+        {
+          id: 1,
+          ad: 'Standart Karadeniz Manzaralı',
+          kapasite: 2,
+          temelFiyat: 10000,
+          aciklama: 'Karadeniz esintili geniş balkon, doğal kestane ahşap dokular ve huzurlu atmosfer.',
+          amenities: ['Deniz Manzarası', 'King Yatak', 'Wi-Fi', 'Balkon'],
+          image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
+          gallery: [
+            { url: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=300&q=75', caption: 'Modern Ahşap Dokulu Yatak Odası' },
+            { url: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=300&q=75', caption: 'Sıcak Aydınlatmalı Dinlenme Alanı' },
+            { url: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=300&q=75', caption: 'Karadeniz Sahil ve Deniz Manzarası' },
+            { url: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=300&q=75', caption: 'Modern Taş Dokulu Banyo' }
+          ]
+        },
+        {
+          id: 2,
+          ad: 'Yayla Deluxe Suite',
+          kapasite: 3,
+          temelFiyat: 15400,
+          aciklama: 'Şömineli oturma salonu, jakuzi, yöresel minibar ve yeşil yayla manzarası.',
+          amenities: ['Şömine', 'Jakuzi', 'Yayla Kahvaltısı', 'VIP Minibar'],
+          image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80',
+          gallery: [
+            { url: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=300&q=75', caption: 'Doğal Tonlarda Modern Süit Yatak Odası' },
+            { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=300&q=75', caption: 'Sisli Giresun Yayla Manzarası' },
+            { url: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=300&q=75', caption: 'Doğa İçinde Ferah Oturma Salonu' },
+            { url: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=300&q=75', caption: 'Modern Minimalist Banyo' }
+          ]
+        },
+        {
+          id: 3,
+          ad: 'Giresun Adası Penthouse',
+          kapasite: 4,
+          temelFiyat: 18900,
+          aciklama: 'En üst katta Giresun Adası manzaralı özel teras, butler servisi ve sauna.',
+          amenities: ['Ada Manzarası', 'Özel Teras', '2 Yatak Odası', 'SPA Erişimi'],
+          image: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1200&q=80',
+          gallery: [
+            { url: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=300&q=75', caption: 'Panoramik Pencereli Penthouse Yatak Odası' },
+            { url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=300&q=75', caption: 'Modern Tasarım Oturma Salonu' },
+            { url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=300&q=75', caption: 'Yeşil Doğa ve Sahil Panoramik Teras' },
+            { url: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=300&q=75', caption: 'Küvetli Lüks SPA Banyosu' }
+          ]
+        },
+        {
+          id: 4,
+          ad: 'Giresun Adası Kral Dairesi',
+          kapasite: 4,
+          temelFiyat: 20000,
+          aciklama: 'Panoramik Karadeniz manzarası, özel yemek odası, şömine ve VIP yayla turu dahil.',
+          amenities: ['VIP Yayla Turu', 'Şömine', 'Sauna', 'VIP Lounge'],
+          image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80',
+          gallery: [
+            { url: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=300&q=75', caption: 'Kral Dairesi Modern Ana Yatak Odası' },
+            { url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=300&q=75', caption: 'Geniş Cam Cepheli Yaşam ve Yemek Alanı' },
+            { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=300&q=75', caption: 'Zümrüt Karadeniz Orman ve Doğa Manzarası' },
+            { url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80', thumb: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=300&q=75', caption: 'Tasarım Mermer Banyo ve Teras' }
+          ]
+        }
+      ],
+      rooms: [
+        { id: 101, odaNo: '101', kat: 1, odaTipiId: 1, durum: 'bos' },
+        { id: 102, odaNo: '102', kat: 1, odaTipiId: 1, durum: 'dolu' },
+        { id: 201, odaNo: '201', kat: 2, odaTipiId: 2, durum: 'temizlikte' },
+        { id: 202, odaNo: '202', kat: 2, odaTipiId: 2, durum: 'bos' },
+        { id: 301, odaNo: '301', kat: 3, odaTipiId: 3, durum: 'dolu' },
+        { id: 302, odaNo: '302', kat: 3, odaTipiId: 3, durum: 'bos' },
+        { id: 401, odaNo: '401', kat: 4, odaTipiId: 4, durum: 'bakimda' },
+        { id: 510, odaNo: '510', kat: 5, odaTipiId: 1, durum: 'bos' }
+      ],
+      extraServices: [
+        { id: 1, hizmetAdi: 'Sisle Sarılı Termal & SPA Masajı', birimFiyat: 1250, stokMiktari: null },
+        { id: 2, hizmetAdi: 'Karadeniz & Fındıklı Fine Dining', birimFiyat: 1800, stokMiktari: null },
+        { id: 3, hizmetAdi: 'Kümbet & Kulakkaya Yayla Turu', birimFiyat: 2400, stokMiktari: null },
+        { id: 4, hizmetAdi: 'Giresun Gurme Minibar Seti', birimFiyat: 950, stokMiktari: 40 }
+      ],
+      staff: [
+        { id: 1, ad: 'Ahmet', soyad: 'Çelik', eposta: 'ahmet.celik@otel.com', rol: 'yonetici', gorev: 'Genel Müdür' },
+        { id: 2, ad: 'Selin', soyad: 'Aksoy', eposta: 'selin.aksoy@otel.com', rol: 'resepsiyon', gorev: 'Ön Büro Sorumlusu' },
+        { id: 3, ad: 'Can', soyad: 'Yılmaz', eposta: 'can.yilmaz@otel.com', rol: 'resepsiyon', gorev: 'Gece Resepsiyonisti' }
+      ],
+      reservations: [
+        { id: 215, misafir: 'Hakan Aydın', odaNo: '201', odaTipi: 'Yayla Deluxe Suite', giris: '2026-12-20', cikis: '2026-12-23', tutar: 14580, durum: 'beklemede' },
+        { id: 216, misafir: 'Zeynep Kaya', odaNo: '102', odaTipi: 'Standart Karadeniz Manzaralı', giris: '2026-12-17', cikis: '2026-12-19', tutar: 6400, durum: 'onaylandi' }
+      ],
+      stays: [
+        { id: 12, misafir: 'Emre Demir', odaNo: '102', odaTutar: 6400, hizmetler: ['Giresun Gurme Minibar Seti (1x)'], toplamTutar: 7350 },
+        { id: 14, misafir: 'Hakan Aydın', odaNo: '301', odaTutar: 17800, hizmetler: ['Sisle Sarılı Termal & SPA Masajı (2x)'], toplamTutar: 20300 }
+      ],
+      housekeeping: [
+        { id: 41, odaNo: '201', durum: 'bekliyor' },
+        { id: 42, odaNo: '202', durum: 'tamamlandi' }
+      ],
+      loyalty: [
+        { ad: 'Hakan Aydın', eposta: 'hakan.aydin@ktu.edu.tr', seviye: 'Platinum VIP', harcama: 84500, puan: 1850 },
+        { ad: 'Zeynep Kaya', eposta: 'zeynep.kaya@mail.com', seviye: 'Gold', harcama: 41200, puan: 920 },
+        { ad: 'Emre Demir', eposta: 'emre.demir@mail.com', seviye: 'Silver', harcama: 16800, puan: 340 }
+      ],
+      logs: [
+        { id: 105, tablo: 'rezervasyon', islem: 'INSERT', detay: 'Yeni rezervasyon #215 oluşturuldu (Hakan Aydın)', tarih: '17.12.2026 09:42' },
+        { id: 104, tablo: 'konaklama', islem: 'UPDATE', detay: 'Konaklama #14 için 2x SPA Masajı eklendi', tarih: '17.12.2026 08:15' },
+        { id: 103, tablo: 'temizlik_gorevi', islem: 'INSERT', detay: 'Oda 202 için otomatik temizlik görevi oluşturuldu', tarih: '16.12.2026 22:10' },
+        { id: 102, tablo: 'oda', islem: 'UPDATE', detay: 'Oda 510 durumu bos olarak güncellendi', tarih: '16.12.2026 17:08' },
+        { id: 101, tablo: 'misafir', islem: 'UPDATE', detay: 'Hakan Aydın sadakat puanı güncellendi (+185)', tarih: '16.12.2026 14:30' }
+      ]
+    };
+
+    window.onload = () => {
+      const today = new Date();
+      const tmr = new Date(today); tmr.setDate(today.getDate() + 1);
+      const out = new Date(today); out.setDate(today.getDate() + 4);
+      const fmt = d => d.toISOString().split('T')[0];
+      ['hero-checkin', 'guest-checkin'].forEach(id => { const el = document.getElementById(id); if (el) el.value = fmt(tmr); });
+      ['hero-checkout', 'guest-checkout'].forEach(id => { const el = document.getElementById(id); if (el) el.value = fmt(out); });
+
+      renderLandingRooms();
+      updateNavbarAuth();
+      updateModeUI();
+
+      window.addEventListener('scroll', () => {
+        const nav = document.getElementById('navbar');
+        if (window.scrollY > 40) nav.classList.add('nav-scrolled');
+        else nav.classList.remove('nav-scrolled');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const gallery = document.getElementById('room-gallery-modal');
+        const statusModal = document.getElementById('room-status-modal');
+        if (gallery && !gallery.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeRoomGallery();
+          else if (e.key === 'ArrowLeft') changeGalleryImage(-1);
+          else if (e.key === 'ArrowRight') changeGalleryImage(1);
+        } else if (statusModal && !statusModal.classList.contains('hidden') && e.key === 'Escape') {
+          closeRoomStatusModal();
+        }
+      });
+    };
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-obsidian border-gold text-white',
+        error: 'bg-red-950 border-red-400 text-red-100',
+        info: 'bg-charcoal border-white/25 text-white'
+      };
+      const icons = { success: '✦', error: '!', info: 'i' };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto border rounded-2xl px-4 py-3.5 shadow-2xl flex items-start gap-3 text-xs leading-relaxed ${colors[type]}`;
+      el.innerHTML = `<span class="w-5 h-5 shrink-0 rounded-full bg-gold/20 text-gold flex items-center justify-center font-bold">${icons[type]}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3600);
+    }
+
+    function toggleApiMode() {
+      useLiveApi = !useLiveApi;
+      updateModeUI();
+      showToast(useLiveApi
+        ? 'Canlı API Modu aktif (http://localhost:8080). Erişilemezse otomatik Demo verisi kullanılır.'
+        : 'Demo Modu aktif. Tüm işlemler yerel simülasyonla çalışır.', 'info');
+    }
+
+    function updateModeUI() {
+      const dot = document.getElementById('api-mode-dot');
+      const lbl = document.getElementById('api-mode-label');
+      const modalBtn = document.getElementById('modal-api-toggle');
+      const panelSt = document.getElementById('panel-api-status');
+      if (useLiveApi) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (lbl) lbl.textContent = 'Canlı API: localhost:8080';
+        if (modalBtn) modalBtn.textContent = 'Canlı API (8080)';
+        if (panelSt) panelSt.textContent = 'Canlı API: localhost:8080';
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-gold';
+        if (lbl) lbl.textContent = 'Demo Modu';
+        if (modalBtn) modalBtn.textContent = 'Demo Modu';
+        if (panelSt) panelSt.textContent = 'Demo Modu Aktif';
+      }
+    }
+
+    async function apiRequest(path, options = {}) {
+      if (!useLiveApi) return null;
+      try {
+        const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+        if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+        const res = await fetch(`${API_BASE}${path}`, { cache: 'no-store', ...options, headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.status === 204 ? {} : await res.json();
+      } catch (err) {
+        showToast(`Canlı API yanıt vermedi (${err.message}), Demo verisi kullanılıyor.`, 'info');
+        return null;
+      }
+    }
+
+    function setRefreshButtonLoading(btnId, isLoading) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const icon = btn.querySelector('.refresh-icon');
+      const label = btn.querySelector('.refresh-label');
+      btn.disabled = isLoading;
+      if (icon) icon.classList.toggle('animate-spin', isLoading);
+      if (label) label.textContent = isLoading ? 'Yenileniyor...' : 'Yenile';
+    }
+
+    async function refreshGuestReservations() {
+      setRefreshButtonLoading('btn-refresh-guest-res', true);
+      try {
+        if (useLiveApi) {
+          const ts = Date.now();
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+          const res = await fetch(`${API_BASE}/api/misafir/rezervasyonlar?_t=${ts}`, { cache: 'no-store', headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            state.reservations = data;
+          }
+          renderGuestReservations();
+          showToast('Rezervasyonlarınız güncellendi.', 'success');
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 350));
+          renderGuestReservations();
+          showToast('Liste güncellendi (Demo Modu).', 'success');
+        }
+      } catch (err) {
+        showToast(`Yenileme başarısız: ${err.message}`, 'error');
+      } finally {
+        setRefreshButtonLoading('btn-refresh-guest-res', false);
+      }
+    }
+
+    async function refreshReceptionPanel() {
+      setRefreshButtonLoading('btn-refresh-rec', true);
+      try {
+        if (useLiveApi) {
+          const ts = Date.now();
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+          const res = await fetch(`${API_BASE}/api/resepsiyon/rezervasyonlar/bekleyen?_t=${ts}`, { cache: 'no-store', headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            state.reservations = data;
+          }
+          renderReceptionPanel();
+          showToast('Resepsiyon verileri güncellendi.', 'success');
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 350));
+          renderReceptionPanel();
+          showToast('Liste güncellendi (Demo Modu).', 'success');
+        }
+      } catch (err) {
+        showToast(`Yenileme başarısız: ${err.message}`, 'error');
+      } finally {
+        setRefreshButtonLoading('btn-refresh-rec', false);
+      }
+    }
+
+    async function refreshAdminPanel() {
+      setRefreshButtonLoading('btn-refresh-admin', true);
+      try {
+        if (useLiveApi) {
+          const ts = Date.now();
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+          const res = await fetch(`${API_BASE}/api/yonetim/sadakat?_t=${ts}`, { cache: 'no-store', headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            state.loyalty = data;
+          }
+          renderAdminPanel();
+          showToast('Yönetici raporları güncellendi.', 'success');
+        } else {
+          await new Promise(resolve => setTimeout(resolve, 350));
+          renderAdminPanel();
+          showToast('Liste güncellendi (Demo Modu).', 'success');
+        }
+      } catch (err) {
+        showToast(`Yenileme başarısız: ${err.message}`, 'error');
+      } finally {
+        setRefreshButtonLoading('btn-refresh-admin', false);
+      }
+    }
+
+    function renderLandingRooms() {
+      const grid = document.getElementById('landing-rooms-grid');
+      grid.innerHTML = state.roomTypes.map(rt => `
+        <article class="luxury-card bg-white rounded-3xl overflow-hidden border border-black/5 flex flex-col justify-between">
+          <div>
+            <div onclick="openRoomGallery(${rt.id})" role="button" tabindex="0" title="Görselleri İncele"
+              class="h-56 overflow-hidden relative cursor-pointer group">
+              <img src="${rt.image}" onerror="this.src='https://placehold.co/600x400/0B1E18/C9A96E?text=${encodeURIComponent(rt.ad)}'"
+                alt="${rt.ad}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-sm text-gold text-[10px] font-semibold uppercase tracking-wider">
+                Max ${rt.kapasite} Misafir
+              </span>
+              <span class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-obsidian/80 backdrop-blur-sm border border-gold/40 text-white text-[10px] font-semibold flex items-center gap-1.5 opacity-90 group-hover:opacity-100 group-hover:bg-gold group-hover:text-obsidian transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                Görselleri İncele
+              </span>
+            </div>
+            <div class="p-6">
+              <h3 onclick="openRoomGallery(${rt.id})" class="font-serif-luxury text-2xl text-obsidian font-semibold leading-snug cursor-pointer hover:text-emeraldDeep transition-colors">${rt.ad}</h3>
+              <p class="text-xs text-charcoal/65 mt-2 leading-relaxed">${rt.aciklama}</p>
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                ${rt.amenities.map(a => `<span class="px-2.5 py-1 rounded-full bg-ivory border border-black/10 text-[10px] text-charcoal/80">${a}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-3 border-t border-black/5 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-charcoal/50 block">Gecelik</span>
+              <span class="font-serif-luxury text-2xl font-bold text-obsidian">₺${rt.temelFiyat.toLocaleString('tr-TR')}</span>
+            </div>
+            <button onclick="event.stopPropagation(); openRoomQuoteFromLanding(${rt.id})" class="gold-gradient-btn text-obsidian text-[11px] font-semibold uppercase tracking-wider px-4 py-2.5 rounded-full">
+              Fiyat Teklifi
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openRoomQuoteFromLanding(roomTypeId) {
+      if (!state.user) {
+        openAuthModal();
+        showToast('Fiyat teklifi ve rezervasyon için giriş yapın.', 'info');
+        return;
+      }
+      document.getElementById('guest-roomtype').value = String(roomTypeId);
+      openPanelView('misafir');
+      guestSearchRooms();
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      document.getElementById('guest-checkin').value = document.getElementById('hero-checkin').value;
+      document.getElementById('guest-checkout').value = document.getElementById('hero-checkout').value;
+      document.getElementById('guest-capacity').value = document.getElementById('hero-capacity').value;
+      document.getElementById('guest-roomtype').value = document.getElementById('hero-roomtype').value;
+
+      if (!state.user) {
+        fillAndLogin('misafir');
+      } else {
+        openPanelView('misafir');
+        guestSearchRooms();
+      }
+    }
+
+    function openAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all'
+        : 'py-2 rounded-lg text-xs font-semibold text-white/70 hover:text-white transition-all';
+      document.getElementById('auth-tab-register').className = !isLogin
+        ? 'py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all'
+        : 'py-2 rounded-lg text-xs font-semibold text-white/70 hover:text-white transition-all';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const eposta = document.getElementById('login-email').value.trim();
+      const sifre = document.getElementById('login-password').value;
+
+      let user = null;
+      const live = await apiRequest('/api/auth/giris', {
+        method: 'POST',
+        body: JSON.stringify({ eposta, sifre })
+      });
+      if (live && live.token) {
+        state.token = live.token;
+        user = { email: eposta, rol: live.rol || 'misafir', ad: live.ad || eposta.split('@')[0] };
+      } else {
+        const match = Object.values(DEMO_ACCOUNTS).find(a => a.email === eposta);
+        user = match ? { email: match.email, rol: match.rol, ad: match.ad } : { email: eposta, rol: 'misafir', ad: eposta.split('@')[0] };
+        state.token = 'demo-jwt-token-' + user.rol;
+      }
+
+      state.user = user;
+      localStorage.setItem('yg_user', JSON.stringify(user));
+      localStorage.setItem('yg_token', state.token);
+      closeAuthModal();
+      updateNavbarAuth();
+      openPanelView(user.rol);
+      showToast(`Hoş geldiniz, ${user.ad}! (${user.rol.toUpperCase()} Paneli)`);
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const ad = document.getElementById('reg-ad').value.trim();
+      const soyad = document.getElementById('reg-soyad').value.trim();
+      const eposta = document.getElementById('reg-email').value.trim();
+      const sifre = document.getElementById('reg-password').value;
+
+      await apiRequest('/api/auth/kayit', { method: 'POST', body: JSON.stringify({ ad, soyad, eposta, sifre }) });
+      state.user = { email: eposta, rol: 'misafir', ad: `${ad} ${soyad}` };
+      state.token = 'demo-jwt-misafir';
+      localStorage.setItem('yg_user', JSON.stringify(state.user));
+      localStorage.setItem('yg_token', state.token);
+      closeAuthModal();
+      updateNavbarAuth();
+      openPanelView('misafir');
+      showToast(`Kaydınız oluşturuldu, hoş geldiniz ${ad}!`);
+    }
+
+    function fillAndLogin(roleKey) {
+      const acc = DEMO_ACCOUNTS[roleKey];
+      document.getElementById('login-email').value = acc.email;
+      document.getElementById('login-password').value = acc.password;
+      handleLogin({ preventDefault: () => {} });
+    }
+
+    function quickDemoLogin(roleKey) {
+      fillAndLogin(roleKey);
+    }
+
+    function logout() {
+      state.user = null;
+      state.token = null;
+      localStorage.removeItem('yg_user');
+      localStorage.removeItem('yg_token');
+      updateNavbarAuth();
+      showLandingView();
+      showToast('Güvenli çıkış yapıldı.', 'info');
+    }
+
+    function updateNavbarAuth() {
+      const area = document.getElementById('nav-auth-area');
+      if (state.user) {
+        area.innerHTML = `
+          <button onclick="openPanelView('${state.user.rol}')" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-gold/20 border border-gold/50 text-gold text-xs font-semibold hover:bg-gold hover:text-obsidian transition-colors">
+            <span class="uppercase tracking-wider">${state.user.rol}</span>
+            <span class="hidden sm:inline opacity-80">· Panel</span>
+          </button>
+        `;
+      } else {
+        area.innerHTML = `
+          <button onclick="openAuthModal()" class="gold-gradient-btn text-obsidian text-xs sm:text-[13px] font-semibold tracking-wider uppercase px-4 sm:px-5 py-2.5 rounded-full">
+            Giriş Yap / Panel
+          </button>
+        `;
+      }
+    }
+
+    function showLandingView() {
+      document.getElementById('landing-view').classList.remove('hidden');
+      document.getElementById('panel-view').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openPanelView(role) {
+      if (!state.user) {
+        openAuthModal();
+        showToast('Paneli görüntülemek için lütfen giriş yapın.', 'info');
+        return;
+      }
+      const userRole = String(state.user.rol || 'misafir').toLowerCase();
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('panel-view').classList.remove('hidden');
+      switchPanelRole(userRole);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchPanelRole(role) {
+      if (!state.user) {
+        showLandingView();
+        openAuthModal();
+        return;
+      }
+
+      // Normalize authenticated role (strict RBAC guard)
+      const normalizedUserRole = String(state.user.rol || 'misafir').toUpperCase();
+      const allowedRoleKey = normalizedUserRole === 'YONETICI'
+        ? 'yonetici'
+        : normalizedUserRole === 'RESEPSIYON'
+          ? 'resepsiyon'
+          : 'misafir';
+
+      const requestedRoleKey = String(role || allowedRoleKey).toLowerCase();
+      if (requestedRoleKey !== allowedRoleKey) {
+        showToast(`Yetkisiz erişim: Sadece ${normalizedUserRole} paneline erişebilirsiniz.`, 'error');
+      }
+
+      const activeRole = allowedRoleKey;
+      const headerTitles = {
+        misafir: 'Yeşil Giresun Hotels Misafir Paneli',
+        resepsiyon: 'Yeşil Giresun Hotels Resepsiyon Paneli',
+        yonetici: 'Yeşil Giresun Hotels Yönetim Paneli'
+      };
+
+      const titleEl = document.getElementById('panel-header-title');
+      if (titleEl) titleEl.textContent = headerTitles[activeRole] || 'Yeşil Giresun Hotels Yönetim Paneli';
+
+      ['misafir', 'resepsiyon', 'yonetici'].forEach(r => {
+        const panelEl = document.getElementById(`panel-${r}`);
+        if (panelEl) panelEl.classList.toggle('hidden', r !== activeRole);
+
+        const btn = document.getElementById(`tab-btn-${r}`);
+        if (btn) {
+          if (r === activeRole) {
+            btn.className = 'px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all bg-gold text-obsidian border border-gold';
+          } else {
+            btn.className = 'hidden px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all border border-white/15';
+          }
+        }
+      });
+
+      document.getElementById('panel-role-badge').textContent = normalizedUserRole;
+      document.getElementById('panel-user-email').textContent = state.user ? state.user.email : '';
+
+      if (activeRole === 'misafir') {
+        guestSearchRooms();
+        renderGuestReservations();
+      } else if (activeRole === 'resepsiyon') {
+        renderReceptionPanel();
+      } else if (activeRole === 'yonetici') {
+        renderAdminPanel();
+      }
+    }
+
+    async function guestSearchRooms(e) {
+      if (e) e.preventDefault();
+      const cap = parseInt(document.getElementById('guest-capacity').value || '2', 10);
+      const rtId = document.getElementById('guest-roomtype').value;
+      const d1 = new Date(document.getElementById('guest-checkin').value);
+      const d2 = new Date(document.getElementById('guest-checkout').value);
+      const nights = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+
+      await apiRequest(`/api/misafir/odalar/bos?giris=${document.getElementById('guest-checkin').value}&cikis=${document.getElementById('guest-checkout').value}`);
+
+      const filtered = state.roomTypes.filter(rt => rt.kapasite >= cap && (!rtId || String(rt.id) === rtId));
+      const container = document.getElementById('guest-available-rooms');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-charcoal/60">Seçilen kriterlere uygun boş oda bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(rt => {
+        const gross = rt.temelFiyat * nights;
+        const discountRate = 10;
+        const finalPrice = Math.round(gross * (1 - discountRate / 100));
+        return `
+          <div class="border border-black/10 rounded-2xl overflow-hidden bg-ivory flex flex-col justify-between group hover:shadow-lg transition-shadow">
+            <div>
+              <div onclick="openRoomGallery(${rt.id}, { totalPrice: ${finalPrice}, nights: ${nights} })" role="button" tabindex="0" title="Görselleri İncele"
+                class="relative h-40 overflow-hidden cursor-pointer">
+                <img src="${rt.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/400x240/0B1E18/C9A96E?text=Oda'" />
+                <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-obsidian/80 backdrop-blur-sm border border-gold/40 text-white text-[10px] font-semibold flex items-center gap-1 opacity-90 group-hover:opacity-100 group-hover:bg-gold group-hover:text-obsidian transition-all">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                  Görseller
+                </span>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 onclick="openRoomGallery(${rt.id}, { totalPrice: ${finalPrice}, nights: ${nights} })" class="font-serif-luxury text-xl font-semibold text-obsidian cursor-pointer hover:text-emeraldDeep transition-colors">${rt.ad}</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-gold/20 text-gold-dark text-[10px] font-semibold">-%${discountRate} VIP</span>
+                </div>
+                <p class="text-[11px] text-charcoal/65 mt-1">${nights} gece · Max ${rt.kapasite} kişi</p>
+                <div class="mt-3 flex items-baseline gap-2">
+                  <span class="text-xs line-through text-charcoal/40">₺${gross.toLocaleString('tr-TR')}</span>
+                  <span class="font-serif-luxury text-2xl font-bold text-obsidian">₺${finalPrice.toLocaleString('tr-TR')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-4 pt-0">
+              <button onclick="event.stopPropagation(); createGuestReservation(${rt.id}, ${finalPrice})" class="w-full gold-gradient-btn text-obsidian text-xs font-semibold uppercase tracking-wider py-2.5 rounded-xl">
+                Rezervasyon Oluştur
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function createGuestReservation(roomTypeId, tutar) {
+      const rt = state.roomTypes.find(x => x.id === roomTypeId);
+      const giris = document.getElementById('guest-checkin').value;
+      const cikis = document.getElementById('guest-checkout').value;
+      await apiRequest('/api/misafir/rezervasyonlar', {
+        method: 'POST',
+        body: JSON.stringify({ odaTipiId: roomTypeId, girisTarihi: giris, cikisTarihi: cikis })
+      });
+      const newId = Math.max(...state.reservations.map(r => r.id), 216) + 1;
+      state.reservations.unshift({
+        id: newId,
+        misafir: state.user ? state.user.ad : 'Misafir',
+        odaNo: 'Atanacak',
+        odaTipi: rt.ad,
+        giris, cikis, tutar,
+        durum: 'beklemede'
+      });
+      state.logs.unshift({ id: state.logs[0].id + 1, tablo: 'rezervasyon', islem: 'INSERT', detay: `Yeni rezervasyon #${newId} (${rt.ad})`, tarih: 'Şimdi' });
+      renderGuestReservations();
+      showToast(`Rezervasyonunuz (#${newId}) oluşturuldu ve resepsiyon onayına gönderildi.`);
+    }
+
+    function renderGuestReservations() {
+      const tbody = document.getElementById('guest-reservations-tbody');
+      const badge = d => {
+        if (d === 'onaylandi') return 'bg-emerald-100 text-emerald-700';
+        if (d === 'iptal') return 'bg-red-100 text-red-700';
+        return 'bg-amber-100 text-amber-800';
+      };
+      tbody.innerHTML = state.reservations.map(r => `
+        <tr>
+          <td class="py-3 pr-4 font-mono font-semibold">#${r.id}</td>
+          <td class="py-3 pr-4">${r.odaTipi} <span class="text-xs text-charcoal/50">(${r.odaNo})</span></td>
+          <td class="py-3 pr-4 text-xs">${r.giris} → ${r.cikis}</td>
+          <td class="py-3 pr-4 font-semibold">₺${r.tutar.toLocaleString('tr-TR')}</td>
+          <td class="py-3 pr-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase ${badge(r.durum)}">${r.durum}</span></td>
+          <td class="py-3 text-right">
+            ${r.durum !== 'iptal' ? `<button onclick="cancelReservation(${r.id})" class="text-xs text-red-600 hover:underline font-medium">İptal Et</button>` : '<span class="text-xs text-charcoal/35">—</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function cancelReservation(id) {
+      await apiRequest(`/api/misafir/rezervasyonlar/${id}/iptal`, { method: 'POST' });
+      const r = state.reservations.find(x => x.id === id);
+      if (r) r.durum = 'iptal';
+      renderGuestReservations();
+      showToast(`Rezervasyon #${id} iptal edildi.`, 'info');
+    }
+
+    function renderReceptionPanel() {
+      const pTbody = document.getElementById('rec-pending-tbody');
+      const pendings = state.reservations.filter(r => r.durum === 'beklemede');
+      pTbody.innerHTML = pendings.length ? pendings.map(r => `
+        <tr>
+          <td class="py-2.5 pr-3 font-mono font-semibold">#${r.id}</td>
+          <td class="py-2.5 pr-3">${r.misafir}</td>
+          <td class="py-2.5 pr-3">${r.odaTipi}</td>
+          <td class="py-2.5 pr-3">${r.giris}</td>
+          <td class="py-2.5 text-right">
+            <button onclick="approveReservation(${r.id})" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Onayla</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="py-6 text-center text-charcoal/50">Onay bekleyen rezervasyon yok.</td></tr>`;
+
+      const hTbody = document.getElementById('rec-housekeeping-tbody');
+      const sortedHk = [...state.housekeeping].sort((a, b) => {
+        if (a.durum === b.durum) return b.id - a.id;
+        return a.durum === 'bekliyor' ? -1 : 1;
+      });
+      const pendingHkCount = state.housekeeping.filter(h => h.durum === 'bekliyor').length;
+      const hkBadge = document.getElementById('rec-hk-pending-badge');
+      if (hkBadge) {
+        hkBadge.textContent = `${pendingHkCount} Bekleyen`;
+        hkBadge.className = pendingHkCount > 0
+          ? 'shrink-0 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wider'
+          : 'shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider';
+      }
+      hTbody.innerHTML = sortedHk.length ? sortedHk.map(h => `
+        <tr>
+          <td class="py-2.5 pr-3 font-mono">#${h.id}</td>
+          <td class="py-2.5 pr-3 font-semibold">Oda ${h.odaNo}</td>
+          <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${h.durum === 'tamamlandi' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${h.durum}</span></td>
+          <td class="py-2.5 text-right">
+            ${h.durum !== 'tamamlandi' ? `<button onclick="completeHousekeeping(${h.id})" class="px-3 py-1 rounded-lg bg-obsidian text-gold hover:bg-charcoal font-semibold">Tamamla</button>` : '✓'}
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="py-6 text-center text-charcoal/50">Temizlik görevi yok.</td></tr>`;
+
+      const rGrid = document.getElementById('rec-rooms-grid');
+      const statusCls = {
+        'bos': 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:border-emerald-500 hover:ring-2 hover:ring-emerald-200',
+        'dolu': 'bg-rose-50 border-rose-300 text-rose-900 hover:border-rose-500 hover:ring-2 hover:ring-rose-200',
+        'temizlikte': 'bg-amber-50 border-amber-300 text-amber-900 hover:border-amber-500 hover:ring-2 hover:ring-amber-200',
+        'bakimda': 'bg-slate-100 border-slate-300 text-slate-800 hover:border-slate-500 hover:ring-2 hover:ring-slate-200',
+        'bakımda': 'bg-slate-100 border-slate-300 text-slate-800 hover:border-slate-500 hover:ring-2 hover:ring-slate-200'
+      };
+      const statusLabels = { 'bos': 'BOŞ', 'dolu': 'DOLU', 'temizlikte': 'TEMİZLİKTE', 'bakimda': 'BAKIMDA', 'bakımda': 'BAKIMDA' };
+      rGrid.innerHTML = state.rooms.map(rm => `
+        <button type="button" onclick="openRoomStatusModal(${rm.id})" title="Durumu değiştirmek için tıklayın"
+          class="p-3.5 rounded-2xl border ${statusCls[rm.durum] || 'bg-gray-50 border-gray-200'} text-center cursor-pointer transition-all hover:-translate-y-0.5 shadow-sm focus:outline-none">
+          <div class="font-serif-luxury text-2xl font-bold">${rm.odaNo}</div>
+          <div class="text-[10px] uppercase tracking-wider font-semibold mt-0.5">${statusLabels[rm.durum] || rm.durum}</div>
+        </button>
+      `).join('');
+
+      const sTbody = document.getElementById('rec-stays-tbody');
+      sTbody.innerHTML = state.stays.map(s => `
+        <tr>
+          <td class="py-3 pr-3 font-mono font-semibold">#${s.id}</td>
+          <td class="py-3 pr-3 font-medium">${s.misafir}</td>
+          <td class="py-3 pr-3">Oda ${s.odaNo}</td>
+          <td class="py-3 pr-3 text-charcoal/70">${s.hizmetler.join(', ') || 'Yok'}</td>
+          <td class="py-3 pr-3 font-bold">₺${s.toplamTutar.toLocaleString('tr-TR')}</td>
+          <td class="py-3 text-right space-x-2">
+            <button onclick="openAddServiceModal(${s.id})" class="px-3 py-1 rounded-lg bg-gold/20 text-obsidian hover:bg-gold font-semibold">+ Ek Hizmet</button>
+            <button onclick="openCheckoutModal(${s.id})" class="px-3 py-1 rounded-lg bg-obsidian text-white hover:bg-charcoal font-semibold">Check-out</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function approveReservation(id) {
+      await apiRequest(`/api/resepsiyon/rezervasyonlar/${id}/onayla`, { method: 'PATCH' });
+      const r = state.reservations.find(x => x.id === id);
+      if (r) r.durum = 'onaylandi';
+      renderReceptionPanel();
+      showToast(`Rezervasyon #${id} onaylandı.`);
+    }
+
+    async function completeHousekeeping(id) {
+      await apiRequest(`/api/resepsiyon/temizlik/${id}/tamamla`, { method: 'PATCH' });
+      const h = state.housekeeping.find(x => x.id === id);
+      if (h) {
+        h.durum = 'tamamlandi';
+        syncRoomAndCleaning(h.odaNo, 'bos');
+        if (useLiveApi) {
+          await refreshReceptionPanel();
+        } else {
+          renderReceptionPanel();
+        }
+        showToast(`Oda ${h.odaNo} temizliği tamamlandı — Oda durumu BOŞ olarak güncellendi.`, 'success');
+      }
+    }
+
+    function syncRoomAndCleaning(odaNo, newStatus) {
+      const room = state.rooms.find(r => String(r.odaNo) === String(odaNo));
+      if (room) room.durum = newStatus;
+
+      if (newStatus === 'temizlikte') {
+        const hasPending = state.housekeeping.some(h => String(h.odaNo) === String(odaNo) && h.durum === 'bekliyor');
+        if (!hasPending) {
+          const nextId = state.housekeeping.length ? Math.max(...state.housekeeping.map(h => h.id)) + 1 : 1;
+          state.housekeeping.unshift({ id: nextId, odaNo: String(odaNo), durum: 'bekliyor' });
+        }
+      } else {
+        state.housekeeping.forEach(h => {
+          if (String(h.odaNo) === String(odaNo) && h.durum === 'bekliyor') {
+            h.durum = 'tamamlandi';
+          }
+        });
+      }
+    }
+
+    // ==================== RECEPTION ROOM STATUS MODAL ====================
+    function openRoomStatusModal(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      document.getElementById('status-modal-title').textContent = `Oda ${room.odaNo}`;
+      document.getElementById('status-modal-current').textContent = room.durum.toUpperCase();
+
+      const options = [
+        { key: 'bos', label: 'Boş', cls: 'bg-emerald-50 border-emerald-400 text-emerald-900 hover:bg-emerald-600 hover:text-white' },
+        { key: 'dolu', label: 'Dolu', cls: 'bg-rose-50 border-rose-400 text-rose-900 hover:bg-rose-600 hover:text-white' },
+        { key: 'temizlikte', label: 'Temizlikte', cls: 'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-500 hover:text-white' },
+        { key: 'bakimda', label: 'Bakımda', cls: 'bg-slate-100 border-slate-400 text-slate-900 hover:bg-slate-600 hover:text-white' }
+      ];
+
+      document.getElementById('status-modal-options').innerHTML = options.map(opt => `
+        <button type="button" onclick="updateRoomStatus(${room.id}, '${opt.key}')"
+          class="py-3 px-4 rounded-2xl border-2 text-xs font-bold uppercase tracking-wider transition-all ${opt.cls} ${room.durum === opt.key ? 'ring-2 ring-offset-2 ring-gold' : ''}">
+          ${opt.label}
+        </button>
+      `).join('');
+
+      const modal = document.getElementById('room-status-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    async function updateRoomStatus(roomId, newStatus) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      if (useLiveApi) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+        try {
+          let res = await fetch(`${API_BASE}/api/resepsiyon/odalar/${roomId}/durum`, {
+            method: 'PATCH',
+            headers,
+            body: JSON.stringify({ durum: newStatus })
+          });
+          if (!res.ok) {
+            res = await fetch(`${API_BASE}/api/yonetim/odalar/${roomId}`, {
+              method: 'PUT',
+              headers,
+              body: JSON.stringify({ odaNo: room.odaNo, kat: room.kat, odaTipiId: room.odaTipiId, durum: newStatus })
+            });
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          showToast(`Canlı API güncellenemedi (${err.message}), yerel durum güncellendi.`, 'info');
+        }
+      }
+
+      syncRoomAndCleaning(room.odaNo, newStatus);
+      closeRoomStatusModal();
+      if (useLiveApi) {
+        await refreshReceptionPanel();
+      } else {
+        renderReceptionPanel();
+      }
+      const labelMap = { 'bos': 'BOŞ', 'dolu': 'DOLU', 'temizlikte': 'TEMİZLİKTE', 'bakimda': 'BAKIMDA' };
+      showToast(`Oda ${room.odaNo} durumu "${labelMap[newStatus] || newStatus.toUpperCase()}" olarak güncellendi.`, 'success');
+    }
+
+    function closeRoomStatusModal() {
+      const modal = document.getElementById('room-status-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function handleStatusModalBackdropClick(e) {
+      if (e.target.id === 'room-status-modal') closeRoomStatusModal();
+    }
+
+    // ==================== ACTION MODAL (ADD SERVICE & CHECKOUT) ====================
+    function closeActionModal() {
+      const modal = document.getElementById('action-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function openAddServiceModal(stayId) {
+      const stay = state.stays.find(s => s.id === stayId);
+      if (!stay) return;
+      document.getElementById('action-modal-content').innerHTML = `
+        <h3 class="font-serif-luxury text-2xl text-obsidian font-semibold mb-1">Ek Hizmet Ekle</h3>
+        <p class="text-xs text-charcoal/60 mb-4">Konaklama #${stay.id} · Oda ${stay.odaNo} (${stay.misafir})</p>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Hizmet Seçin</label>
+            <select id="action-service-select" class="w-full border border-black/15 rounded-xl px-3 py-2.5 text-sm">
+              ${state.extraServices.map(sv => `<option value="${sv.id}">${sv.hizmetAdi} — ₺${sv.birimFiyat.toLocaleString('tr-TR')}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider font-semibold text-charcoal/60 mb-1">Adet</label>
+            <input type="number" id="action-service-qty" value="1" min="1" class="w-full border border-black/15 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+          <button type="button" onclick="confirmAddService(${stay.id})" class="w-full gold-gradient-btn text-obsidian text-xs font-semibold uppercase tracking-wider py-3 rounded-xl">Hizmeti Kaydet</button>
+        </div>
+      `;
+      const modal = document.getElementById('action-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function confirmAddService(stayId) {
+      const stay = state.stays.find(s => s.id === stayId);
+      const svId = parseInt(document.getElementById('action-service-select').value, 10);
+      const qty = Math.max(1, parseInt(document.getElementById('action-service-qty').value || '1', 10));
+      const sv = state.extraServices.find(x => x.id === svId);
+      if (stay && sv) {
+        stay.hizmetler.push(`${sv.hizmetAdi} (${qty}x)`);
+        stay.toplamTutar += sv.birimFiyat * qty;
+        showToast(`${sv.hizmetAdi} (${qty}x) konaklama #${stay.id} hesabına eklendi.`, 'success');
+      }
+      closeActionModal();
+      renderReceptionPanel();
+    }
+
+    function openCheckoutModal(stayId) {
+      const stay = state.stays.find(s => s.id === stayId);
+      if (!stay) return;
+      document.getElementById('action-modal-content').innerHTML = `
+        <h3 class="font-serif-luxury text-2xl text-obsidian font-semibold mb-1">Check-out Onayı</h3>
+        <p class="text-xs text-charcoal/60 mb-4">Konaklama #${stay.id} · Oda ${stay.odaNo} (${stay.misafir})</p>
+        <div class="p-4 rounded-2xl bg-ivory border border-black/10 mb-5 flex items-center justify-between">
+          <span class="text-xs text-charcoal/70 font-medium">Toplam Ödenecek Tutar</span>
+          <span class="font-serif-luxury text-2xl font-bold text-obsidian">₺${stay.toplamTutar.toLocaleString('tr-TR')}</span>
+        </div>
+        <button type="button" onclick="performCheckout(${stay.id})" class="w-full gold-gradient-btn text-obsidian text-xs font-semibold uppercase tracking-wider py-3 rounded-xl">Check-out Tamamla</button>
+      `;
+      const modal = document.getElementById('action-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function performCheckout(stayId) {
+      const idx = state.stays.findIndex(s => s.id === stayId);
+      if (idx > -1) {
+        const stay = state.stays[idx];
+        state.stays.splice(idx, 1);
+        syncRoomAndCleaning(stay.odaNo, 'temizlikte');
+        showToast(`Check-out tamamlandı. Oda ${stay.odaNo} için otomatik temizlik görevi oluşturuldu.`);
+      }
+      closeActionModal();
+      renderReceptionPanel();
+    }
+
+    // ==================== ROOM GALLERY LIGHTBOX MODAL ====================
+    let galleryState = { roomTypeId: null, images: [], index: 0, meta: null };
+
+    function openRoomGallery(roomTypeId, meta = null) {
+      const rt = state.roomTypes.find(x => x.id === roomTypeId);
+      if (!rt) return;
+      galleryState = {
+        roomTypeId,
+        images: (rt.gallery && rt.gallery.length) ? rt.gallery : [{ url: rt.image, thumb: rt.image, caption: rt.ad }],
+        index: 0,
+        meta
+      };
+
+      document.getElementById('gallery-room-capacity').textContent = `Max ${rt.kapasite} Misafir`;
+      document.getElementById('gallery-room-title').textContent = rt.ad;
+      document.getElementById('gallery-room-desc').textContent = rt.aciklama;
+      document.getElementById('gallery-room-amenities').innerHTML = rt.amenities
+        .map(a => `<span class="px-2.5 py-1 rounded-full bg-obsidian border border-gold/25 text-[11px] text-white/85">${a}</span>`)
+        .join('');
+
+      if (meta && meta.totalPrice) {
+        document.getElementById('gallery-price-label').textContent = `${meta.nights} Gece VIP Toplam`;
+        document.getElementById('gallery-price-value').textContent = `₺${meta.totalPrice.toLocaleString('tr-TR')}`;
+        document.getElementById('gallery-price-note').textContent = 'İndirim uygulandı';
+      } else {
+        document.getElementById('gallery-price-label').textContent = 'Gecelik Başlangıç';
+        document.getElementById('gallery-price-value').textContent = `₺${rt.temelFiyat.toLocaleString('tr-TR')}`;
+        document.getElementById('gallery-price-note').textContent = 'Kahvaltı dahil';
+      }
+
+      updateGallerySlide();
+      const modal = document.getElementById('room-gallery-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function updateGallerySlide() {
+      const { images, index } = galleryState;
+      const currentItem = images[index];
+      const imgUrl = typeof currentItem === 'string' ? currentItem : currentItem.url;
+      const caption = typeof currentItem === 'string' ? '' : (currentItem.caption || '');
+
+      const mainImg = document.getElementById('gallery-main-image');
+      mainImg.style.opacity = '0.35';
+      mainImg.src = imgUrl;
+      mainImg.alt = caption || 'Oda Görseli';
+      mainImg.onload = () => { mainImg.style.opacity = '1'; };
+      mainImg.onerror = () => {
+        mainImg.src = 'https://placehold.co/1200x750/0B1E18/C9A96E?text=YESIL+GIRESUN+HOTELS';
+        mainImg.style.opacity = '1';
+      };
+
+      const capEl = document.getElementById('gallery-caption');
+      if (capEl) {
+        capEl.textContent = caption;
+        capEl.classList.toggle('hidden', !caption);
+      }
+
+      document.getElementById('gallery-counter').textContent = `${index + 1} / ${images.length}`;
+      document.getElementById('gallery-thumbnails').innerHTML = images.map((item, i) => {
+        const thumbUrl = typeof item === 'string' ? item : (item.thumb || item.url);
+        const thumbAlt = typeof item === 'string' ? `Görsel ${i + 1}` : (item.caption || `Görsel ${i + 1}`);
+        return `
+        <button type="button" onclick="setGalleryImage(${i})" title="${thumbAlt}"
+          class="shrink-0 w-20 h-14 rounded-xl overflow-hidden border-2 transition-all ${i === index ? 'border-gold scale-105' : 'border-transparent opacity-60 hover:opacity-100'}">
+          <img src="${thumbUrl}" alt="${thumbAlt}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x200/0B1E18/C9A96E?text=Oda'" />
+        </button>`;
+      }).join('');
+    }
+
+    function changeGalleryImage(delta) {
+      const len = galleryState.images.length;
+      if (!len) return;
+      galleryState.index = (galleryState.index + delta + len) % len;
+      updateGallerySlide();
+    }
+
+    function setGalleryImage(index) {
+      galleryState.index = index;
+      updateGallerySlide();
+    }
+
+    function closeRoomGallery() {
+      const modal = document.getElementById('room-gallery-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function handleGalleryBackdropClick(e) {
+      if (e.target.id === 'room-gallery-modal') closeRoomGallery();
+    }
+
+    function proceedFromGallery() {
+      const id = galleryState.roomTypeId;
+      const meta = galleryState.meta;
+      closeRoomGallery();
+      if (meta && meta.totalPrice && state.user) {
+        createGuestReservation(id, meta.totalPrice);
+      } else {
+        openRoomQuoteFromLanding(id);
+      }
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function renderAdminPanel() {
+      const chart = document.getElementById('admin-revenue-chart');
+      if (chart) {
+        const months = [
+          { m: 'Tem', v: 980 }, { m: 'Ağu', v: 1240 }, { m: 'Eyl', v: 1120 },
+          { m: 'Eki', v: 890 }, { m: 'Kas', v: 1050 }, { m: 'Ara', v: 1428 }
+        ];
+        const max = Math.max(...months.map(x => x.v));
+        chart.innerHTML = months.map(x => `
+          <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+            <span class="text-[10px] font-semibold text-charcoal/70">${x.v}</span>
+            <div class="w-full rounded-t-xl bg-gradient-to-t from-obsidian to-emeraldSoft" style="height:${Math.round((x.v / max) * 100)}%"></div>
+            <span class="text-[10px] text-charcoal/60 pb-2">${x.m}</span>
+          </div>
+        `).join('');
+      }
+
+      const lTbody = document.getElementById('admin-loyalty-tbody');
+      if (lTbody) {
+        lTbody.innerHTML = state.loyalty.map(l => `
+          <tr>
+            <td class="py-2.5 pr-3 font-semibold">${l.ad}</td>
+            <td class="py-2.5 pr-3 text-charcoal/65">${l.eposta}</td>
+            <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full bg-gold/20 text-gold-dark text-[10px] font-semibold">${l.seviye}</span></td>
+            <td class="py-2.5 pr-3">₺${l.harcama.toLocaleString('tr-TR')}</td>
+            <td class="py-2.5 text-right font-bold">${l.puan}</td>
+          </tr>
+        `).join('');
+      }
+
+      const logsTbody = document.getElementById('admin-logs-tbody');
+      if (logsTbody) {
+        logsTbody.innerHTML = state.logs.map(lg => `
+          <tr>
+            <td class="py-2.5 pr-3 font-mono">#${lg.id}</td>
+            <td class="py-2.5 pr-3 font-mono text-emeraldDeep">${lg.tablo}</td>
+            <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full bg-black/5 text-[10px] font-semibold">${lg.islem}</span></td>
+            <td class="py-2.5 pr-3">${lg.detay}</td>
+            <td class="py-2.5 text-right text-charcoal/55">${lg.tarih}</td>
+          </tr>
+        `).join('');
+      }
+
+      switchCrudTab(activeCrudTab);
+    }
+
+    function switchCrudTab(tab) {
+      activeCrudTab = tab;
+      document.querySelectorAll('.crud-tab-btn').forEach(b => {
+        b.className = b.dataset.crud === tab
+          ? 'crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian text-gold'
+          : 'crud-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-black/5 text-charcoal';
+      });
+      const thead = document.getElementById('admin-crud-thead');
+      const tbody = document.getElementById('admin-crud-tbody');
+
+      if (tab === 'oda-tipleri') {
+        thead.innerHTML = `<tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Oda Tipi</th><th class="py-2 pr-3">Kapasite</th><th class="py-2 text-right">Temel Fiyat</th></tr>`;
+        tbody.innerHTML = state.roomTypes.map(r => `<tr><td class="py-2.5 pr-3 font-mono">#${r.id}</td><td class="py-2.5 pr-3 font-semibold">${r.ad}</td><td class="py-2.5 pr-3">${r.kapasite} Kişi</td><td class="py-2.5 text-right font-semibold">₺${r.temelFiyat.toLocaleString('tr-TR')}</td></tr>`).join('');
+      } else if (tab === 'odalar') {
+        thead.innerHTML = `<tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Oda No</th><th class="py-2 pr-3">Kat</th><th class="py-2 text-right">Durum</th></tr>`;
+        tbody.innerHTML = state.rooms.map(r => `<tr><td class="py-2.5 pr-3 font-mono">#${r.id}</td><td class="py-2.5 pr-3 font-semibold">${r.odaNo}</td><td class="py-2.5 pr-3">${r.kat}. Kat</td><td class="py-2.5 text-right uppercase text-[10px] font-semibold">${r.durum}</td></tr>`).join('');
+      } else if (tab === 'ek-hizmetler') {
+        thead.innerHTML = `<tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Hizmet Adı</th><th class="py-2 pr-3">Stok</th><th class="py-2 text-right">Birim Fiyat</th></tr>`;
+        tbody.innerHTML = state.extraServices.map(s => `<tr><td class="py-2.5 pr-3 font-mono">#${s.id}</td><td class="py-2.5 pr-3 font-semibold">${s.hizmetAdi}</td><td class="py-2.5 pr-3">${s.stokMiktari ?? 'Sınırsız'}</td><td class="py-2.5 text-right font-semibold">₺${s.birimFiyat.toLocaleString('tr-TR')}</td></tr>`).join('');
+      } else {
+        thead.innerHTML = `<tr><th class="py-2 pr-3">ID</th><th class="py-2 pr-3">Ad Soyad</th><th class="py-2 pr-3">E-posta</th><th class="py-2 text-right">Rol / Görev</th></tr>`;
+        tbody.innerHTML = state.staff.map(p => `<tr><td class="py-2.5 pr-3 font-mono">#${p.id}</td><td class="py-2.5 pr-3 font-semibold">${p.ad} ${p.soyad}</td><td class="py-2.5 pr-3">${p.eposta}</td><td class="py-2.5 text-right">${p.rol} · ${p.gorev}</td></tr>`).join('');
+      }
+    }
+  </script>
+</body>
+</html>
