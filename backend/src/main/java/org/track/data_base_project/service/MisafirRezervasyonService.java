@@ -65,4 +65,8 @@ public class MisafirRezervasyonService {
         Misafir misafir = misafirGetir(kullaniciId);
         return rezervasyonRepository.findByMisafir_Id(misafir.getId()).stream().map(RezervasyonYaniti::from).toList();//entity yerine DTO: şifre hash'i JSON'a sızmaz
     }
+
+    public Map<String, Object> puanBilgisi(Integer kullaniciId){//misafirin toplam puanı, sadakat seviyesi ve seviyenin rezervasyon indirimi
+        return storedProcedureRepository.misafirPuanBilgisi(misafirGetir(kullaniciId).getId());
+    }
 }

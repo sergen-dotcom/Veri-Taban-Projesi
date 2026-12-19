@@ -66,4 +66,9 @@ public class MisafirRezervasyonController {
         Integer kullaniciId = Integer.parseInt(jwt.getSubject());
         return misafirRezervasyonService.kendiRezervasyonlarim(kullaniciId);
     }
+
+    @GetMapping("/puan")//misafirin kendi puanı, sadakat seviyesi ve indirim oranı
+    public Map<String, Object> puanBilgisi(@AuthenticationPrincipal Jwt jwt){
+        return misafirRezervasyonService.puanBilgisi(Integer.parseInt(jwt.getSubject()));
+    }
 }
