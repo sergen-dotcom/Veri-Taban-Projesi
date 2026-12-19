@@ -7,13 +7,17 @@ import org.springframework.transaction.annotation.Transactional;//veritabanı i�
 import org.springframework.web.server.ResponseStatusException;//kayıt bulunamadığında HTTP 404 fırlatır
 import org.track.data_base_project.dto.CheckInIstegi;// Check-in istek DTO
 import org.track.data_base_project.dto.CheckoutIstegi;// Check-out istek DTO
+import org.track.data_base_project.dto.KayitIstegi;// yüz yüze gelen misafirin kayıt bilgileri
 import org.track.data_base_project.dto.KonaklamaHizmetIstegi;// Ek hizmet istek DTO
 import org.track.data_base_project.dto.KonaklamaHizmetYaniti;// yanıt DTO'ları: entity yerine döner, şifre hash'i sızmaz
 import org.track.data_base_project.dto.KonaklamaYaniti;
-import org.track.data_base_project.dto.RezervasyonYaniti;
+import org.track.data_base_project.dto.MisafirYaniti;
+import org.track.data_base_project.dto.RezervasyonIstegi;
 import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.entity.*;//Konaklama , Rezervasyon , EkHizmet , KonaklamaHizmeti , TemizlikGorevleri , Kullanici
 import org.track.data_base_project.repository.*;//İlgili JPA repositoryleri ve StoredProcedureRepository
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -28,21 +32,31 @@ public class ResepsiyonService {
     private final KonaklamaHizmetiRepository konaklamaHizmetiRepository;
     private final TemizlikGorevleriRepository temizlikGorevleriRepository;
     private final PersonelRepository personelRepository;
+    private final MisafirRepository misafirRepository;
+    private final AuthService authService;
 
+    // yüz yüze gelen misafir: resepsiyon misafiri bulur ya da kaydeder, boş odayı arar ve rezervasyonu açar.
+    // online rezervasyon gibi direkt 'onaylı' oluşur (sp_rezervasyon_olustur), ayrıca onay adımı yoktur.
     @Transactional(readOnly = true)
-    public List<RezervasyonYaniti> bekleyenRezervasyonlar() {// resepsiyonun onaylaması gereken rezervasyonlar
-        return rezervasyonRepository.findByDurum(Rezervasyon.Durum.beklemede).stream().map(RezervasyonYaniti::from).toList();
+    public List<MisafirYaniti> misafirleriListele() {
+        return misafirRepository.findAll().stream().map(MisafirYaniti::from).toList();
     }
 
     @Transactional
-    public RezervasyonYaniti rezervasyonOnayla(Integer rezervasyonId) {// beklemedeki rezervasyonu onaylar; değişiklik trg_rezervasyon_islem_log ile loglanır
-        Rezervasyon rezervasyon = rezervasyonRepository.findById(rezervasyonId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rezervasyon bulunamadı"));
-        if (rezervasyon.getDurum() != Rezervasyon.Durum.beklemede) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Sadece beklemedeki rezervasyon onaylanabilir");
+    public MisafirYaniti misafirKaydet(KayitIstegi istek) {// misafirin kendi kaydıyla aynı kurallar (e-posta tekrarı 409)
+        return MisafirYaniti.from(authService.misafirKaydet(istek));
+    }
+
+    public List<Map<String, Object>> bosOdalariAra(LocalDate giris, LocalDate cikis, Integer odaTipiId) {
+        return storedProcedureRepository.bosOdalariListele(giris, cikis, odaTipiId, null);
+    }
+
+    public Map<String, Object> rezervasyonOlustur(Integer misafirId, RezervasyonIstegi istek) {
+        if (!misafirRepository.existsById(misafirId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Misafir bulunamadı");
         }
-        rezervasyon.setDurum(Rezervasyon.Durum.onaylı);
-        return RezervasyonYaniti.from(rezervasyon);// transaction bitince UPDATE yazılır
+        return storedProcedureRepository.rezervasyonOlustur(misafirId, istek.odaId(), istek.girisTarihi(),
+                istek.cikisTarihi(), istek.kisiSayisi(), istek.kampanyaKodu());
     }
 
     @Transactional//Rezervasyon için Check-in kaydı açar.
@@ -78,8 +92,18 @@ public class ResepsiyonService {
         return KonaklamaHizmetYaniti.from(konaklamaHizmetiRepository.save(kayit));// Trigger stok kontrolü yapar ve envanterden düşer
     }
 
+    @Transactional//misafirin puanı için lazy rezervasyon/misafir okunur; readOnly olmaz, MySQL salt okunur bağlantıda CALL çalıştırmaz
     public Map<String, Object> konaklamaTutariGetir(Integer konaklamaId){//Aktif konaklamanın anlık oda + ek hizmet toplam tutarını hesaplar
-        return storedProcedureRepository.konaklamaTutariHesapla(konaklamaId);
+        Konaklama konaklama = konaklamaRepository.findById(konaklamaId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Konaklama bulunamadı"));
+        Map<String, Object> tutar = storedProcedureRepository.konaklamaTutariHesapla(konaklamaId);
+        // check-out öncesi misafire gösterilir: kaç puanı var, en fazla kaç puan kullanabilir (1 puan = 1 TL, tutarı aşamaz).
+        // misafir kullanmak isterse resepsiyon check-out isteğinde kullanilacakPuan olarak gönderir.
+        int puan = konaklama.getRezervasyon().getMisafir().getToplamPuan();
+        int tutarTl = ((BigDecimal) tutar.get("toplamTutar")).intValue();
+        tutar.put("misafirPuani", puan);
+        tutar.put("kullanilabilirPuan", Math.min(puan, tutarTl));
+        return tutar;
     }
 
     public Map<String, Object> checkOutYap(Integer konaklamaId, CheckoutIstegi istek) {//konaklama ID ve ödeme bilgilerini alarak çıkış  işlemini başlatır

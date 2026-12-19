@@ -32,8 +32,14 @@ public class AuthService {
         return tokenUret(kullanici);
     }
 
-    @Transactional // Kullanici + Misafir birlikte eklenir ya da hiçbiri eklenmez
+    @Transactional
     public TokenYaniti kayit(KayitIstegi istek) {
+        return tokenUret(misafirKaydet(istek).getKullanici());
+    }
+
+    // misafirin kendi kaydı ve resepsiyonun yüz yüze gelen misafiri kaydetmesi bunu kullanır
+    @Transactional // Kullanici + Misafir birlikte eklenir ya da hiçbiri eklenmez
+    public Misafir misafirKaydet(KayitIstegi istek) {
         if (!bcryptSiniriIcinde(istek.sifre())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Şifre çok uzun (en fazla 72 bayt)");
         }
@@ -42,9 +48,8 @@ public class AuthService {
         }
         Kullanici kullanici = kullaniciRepository.save(
                 new Kullanici(istek.eposta(), passwordEncoder.encode(istek.sifre()), Kullanici.Rol.misafir));
-        misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
+        return misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
                 istek.dogumTarihi(), istek.ad(), istek.soyad(), 0));
-        return tokenUret(kullanici);
     }
 
     // BCrypt 72 bayttan uzun şifrede hata fırlatır (500); Türkçe harf 2 bayt olduğu için karakter değil bayt sayılır
