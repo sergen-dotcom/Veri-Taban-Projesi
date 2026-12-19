@@ -22,6 +22,7 @@ public class MisafirRezervasyonService {
     private final StoredProcedureRepository storedProcedureRepository;//saklı prosedür yürütücüsü
     private final MisafirRepository misafirRepository;//giriş yapan kullanıcının kaydını bulur
     private final RezervasyonRepository rezervasyonRepository;//rezervasyon sorguları için
+    private final EpostaService epostaService;//rezervasyon bilgisi e-postası
 
     private Misafir misafirGetir(Integer kullaniciId){//tokendeki kullanıcı idsinden başlı misafiri getirir
         return misafirRepository.findByKullanici_Id(kullaniciId)
@@ -39,7 +40,7 @@ public class MisafirRezervasyonService {
 
     public Map<String , Object>rezervasyonOlustur(Integer kullaniciId, RezervasyonIstegi istek){//çakışma , kapasite aşımı veya geçersiz kampanya durumunda SQL den gelen 45000 hatası 409 olarak döner
         Misafir misafir = misafirGetir(kullaniciId);//giriş yapan misafiri bulur
-        return storedProcedureRepository.rezervasyonOlustur(
+        Map<String, Object> sonuc = storedProcedureRepository.rezervasyonOlustur(
             misafir.getId(), //rezervasyon sahibi misafir id
             istek.odaId(), // seçilen oda ID
             istek.girisTarihi(), //giriş tarihi
@@ -47,6 +48,8 @@ public class MisafirRezervasyonService {
             istek.kisiSayisi(), // kişi sayısı
             istek.kampanyaKodu() // varsa kampanya kodu
         );
+        epostaService.rezervasyonBilgisi(sonuc); // prosedür commit ettikten sonra misafire rezervasyon bilgisi gider
+        return sonuc;
     }
 
     public Map<String , Object>rezervasyonIptalEt(Integer kullaniciId, Integer rezervasyonId){//Misafirin kendi rezervasyonunu iptal etmesini sağlar

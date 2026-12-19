@@ -11,4 +11,6 @@ public interface KullaniciRepository extends JpaRepository<Kullanici, Integer> {
     Optional<Kullanici> findByEposta(String eposta);//eposta adresinden kullanıcıyı bulur (login tarafında kullanılacak)
 
     boolean existsByEposta(String eposta);//kayıt olurken aynı eposta daha önce alınmış mı diye kontrol eder
+
+    Optional<Kullanici> findByOnayKodu(String onayKodu);//e-posta onay linkindeki koddan kullanıcıyı bulur
 }

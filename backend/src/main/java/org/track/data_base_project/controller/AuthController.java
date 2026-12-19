@@ -25,8 +25,13 @@ public class AuthController {
 
     @PostMapping("/kayit")
     @ResponseStatus(HttpStatus.CREATED)
-    public TokenYaniti kayit(@Valid @RequestBody KayitIstegi istek) {
+    public Map<String, String> kayit(@Valid @RequestBody KayitIstegi istek) {
         return authService.kayit(istek);
+    }
+
+    @GetMapping("/onay") // e-postadaki linke tıklanınca hesap onaylanır (token gerekmez)
+    public String epostaOnayla(@RequestParam String kod) {
+        return authService.epostaOnayla(kod);
     }
 
     // token geçerli mi, kim olarak giriş yapılmış

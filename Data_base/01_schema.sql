@@ -14,7 +14,9 @@ CREATE TABLE Kullanici (
     id INT AUTO_INCREMENT PRIMARY KEY,
     eposta VARCHAR(100) UNIQUE NOT NULL, -- unique aynı e postanın birden fazla kullanılmaması için
     sifre VARCHAR(255) NOT NULL,
-    rol ENUM('misafir', 'resepsiyon', 'yonetici') NOT NULL -- ENUM rol atamalarında
+    rol ENUM('misafir', 'resepsiyon', 'yonetici') NOT NULL, -- ENUM rol atamalarında
+    eposta_onayli BOOLEAN NOT NULL DEFAULT TRUE, -- yeni misafir FALSE açılır, e-postadaki linke tıklayınca TRUE olur; onaysız giriş yapılamaz
+    onay_kodu VARCHAR(36) UNIQUE -- e-posta onay linkindeki tek kullanımlık kod, onaylanınca NULL olur
 ) ENGINE=InnoDB;
 
 CREATE TABLE EkHizmet (

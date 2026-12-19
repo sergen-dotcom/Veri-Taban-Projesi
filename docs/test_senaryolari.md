@@ -12,9 +12,12 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 1.1 | Başarılı giriş | Doğru e-posta ve şifreyle giriş | 200, token ve rol döner | Geçti |
 | 1.2 | Hatalı şifre | Yanlış şifreyle giriş | 401, `E-posta veya şifre hatalı` | Geçti |
 | 1.3 | Token'sız istek | Token olmadan korumalı bir uca istek | 401 | Geçti |
-| 1.4 | Misafir kaydı | Yeni e-postayla kayıt | 201, token döner; `Kullanici` + `Misafir` kaydı oluşur | Geçti |
+| 1.4 | Misafir kaydı | Yeni e-postayla kayıt | 201, token yerine onay mesajı döner; `Kullanici` (`eposta_onayli` = 0, `onay_kodu` dolu) + `Misafir` oluşur, "Hesabınız oluşturuldu" e-postası onay linkiyle gider | Geçti |
 | 1.5 | Tekrarlı e-posta | Aynı e-postayla tekrar kayıt | 409, `Bu e-posta zaten kayıtlı` | Geçti |
 | 1.6 | Rol kısıtı | Misafir token'ıyla yönetici ucuna istek | 403 | Geçti |
+| 1.7 | Onaylanmamış hesapla giriş | 1.4'teki hesapla, linke tıklamadan giriş | 403, `E-posta adresinizi onaylamadan giriş yapamazsınız` (şifre yanlışsa yine 401) | Geçti |
+| 1.8 | Geçersiz onay linki | `GET /api/auth/onay?kod=yanlis-kod` | 404, `Onay linki geçersiz veya daha önce kullanılmış` | Geçti |
+| 1.9 | Hesap onayı | E-postadaki linke tıkla, sonra giriş yap | 200; `eposta_onayli` = 1, kod silinir, giriş token döner; aynı link ikinci kez 404 | Geçti |
 
 ## 2. Rezervasyon
 
@@ -32,6 +35,8 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 2.10 | Fiyat teklifinde indirim kırılımı | Platin misafir: 70 gün sonrası için 7 gece, `KTU2026` kodlu fiyat teklifi | İndirimler ayrı ayrı döner, toplam %50 sınırına takılır | Geçti (erken %15 + uzun %10 + sadakat %15 + kampanya %10 = %50; 10500 → 5250 TL) |
 | 2.11 | Misafir kendi puanı | Misafir: `GET /api/misafir/puan` | Toplam puan, sadakat seviyesi ve seviyenin indirim oranı döner | Geçti (6161 puan, Platin, %15) |
 | 2.12 | Yetkisiz puan sorgusu | Resepsiyon token'ıyla misafir puanı | 403 | Geçti |
+| 2.13 | Rezervasyon e-postası | Misafir: online rezervasyon | Misafire rezervasyon no, oda, tarihler, kişi, indirim ve toplam tutarı içeren "Rezervasyonunuz onaylandı" e-postası gider | Geçti |
+| 2.14 | E-posta gönderilemezse | Mail sunucusuna ulaşılamıyorken rezervasyon | Rezervasyon yine oluşur (201), hata sadece loga yazılır | Geçti |
 
 ## 3. Check-in, Ek Hizmet ve Check-out
 
@@ -56,6 +61,8 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 3.17 | Yetkisiz misafir kaydı | Misafir token'ıyla resepsiyon misafir kaydı | 403 | Geçti |
 | 3.18 | Tutarda puan bilgisi (puansız) | 3.15'teki rezervasyona check-in, tutar | `misafirPuani` 0, `kullanilabilirPuan` 0 | Geçti |
 | 3.19 | Tutarda puan bilgisi | Puanı olan misafirin açık konaklaması, tutar | `misafirPuani` misafirin puanı, `kullanilabilirPuan` = puan ile tutarın küçüğü (1 puan = 1 TL); misafir kullanmak isterse check-out'ta `kullanilacakPuan` gönderilir | Geçti (7960 TL, 80 puan, 80 kullanılabilir) |
+| 3.20 | Yüz yüze kayıtta e-posta | 3.11 gibi resepsiyon misafir kaydeder | Misafire onay linkli "Hesabınız oluşturuldu" e-postası gider | Geçti |
+| 3.21 | Yüz yüze rezervasyonda e-posta | 3.15 gibi resepsiyon rezervasyon açar | Misafire "Rezervasyonunuz onaylandı" e-postası gider | Geçti |
 
 ## 4. İşlem Logu, View'lar ve Rapor
 

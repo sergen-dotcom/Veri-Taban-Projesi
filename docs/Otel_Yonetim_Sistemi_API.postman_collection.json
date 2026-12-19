@@ -232,7 +232,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"durum 201\", () => pm.response.to.have.status(201));",
-                  "pm.test(\"token\", () => pm.expect(typeof pm.response.json().token).to.eql(\"string\"));"
+                  "pm.test(\"onay mesajı\", () => pm.expect(pm.response.json().mesaj).to.include(\"linke tıklayarak\"));"
                 ]
               }
             }
@@ -284,6 +284,61 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "1.7 Onaylanmamış hesapla giriş",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"mesaj\", () => pm.expect(pm.response.json().message).to.include(\"E-posta adresinizi onaylamadan giriş yapamazsınız\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/auth/giris",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eposta\": \"{{yeni_eposta}}\",\n  \"sifre\": \"sifre123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1.8 Geçersiz onay linki",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"mesaj\", () => pm.expect(pm.response.json().message).to.include(\"Onay linki geçersiz\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/auth/onay?kod=gecersiz-kod",
+            "auth": {
+              "type": "noauth"
             }
           }
         },

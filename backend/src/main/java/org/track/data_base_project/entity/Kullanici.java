@@ -29,6 +29,12 @@ public class Kullanici {
     @Column(name = "rol", nullable = false)
     private Rol rol;
 
+    @Column(name = "eposta_onayli", nullable = false) // misafir e-postadaki linke tıklayana kadar false, giriş yapamaz
+    private Boolean epostaOnayli = true; // personel hesapları onaylı açılır
+
+    @Column(name = "onay_kodu", length = 36) // onay linkindeki tek kullanımlık kod
+    private String onayKodu;
+
     // Özel constructor (id hariç, yeni kullanıcı oluştururken)
     public Kullanici(String eposta, String sifre, Rol rol) {
         this.eposta = eposta;

@@ -23,7 +23,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable()) // token ile çalışıyoruz, cookie yok
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/giris", "/api/auth/kayit", "/error").permitAll()
+                .requestMatchers("/api/auth/giris", "/api/auth/kayit", "/api/auth/onay", "/error").permitAll()
                 .requestMatchers("/api/yonetim/**").hasRole("yonetici")
                 .requestMatchers("/api/resepsiyon/**").hasAnyRole("resepsiyon", "yonetici")
                 .requestMatchers("/api/misafir/**").hasRole("misafir")

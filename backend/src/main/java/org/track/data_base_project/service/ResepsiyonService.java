@@ -34,6 +34,7 @@ public class ResepsiyonService {
     private final PersonelRepository personelRepository;
     private final MisafirRepository misafirRepository;
     private final AuthService authService;
+    private final EpostaService epostaService;
 
     // yüz yüze gelen misafir: resepsiyon misafiri bulur ya da kaydeder, boş odayı arar ve rezervasyonu açar.
     // online rezervasyon gibi direkt 'onaylı' oluşur (sp_rezervasyon_olustur), ayrıca onay adımı yoktur.
@@ -55,8 +56,10 @@ public class ResepsiyonService {
         if (!misafirRepository.existsById(misafirId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Misafir bulunamadı");
         }
-        return storedProcedureRepository.rezervasyonOlustur(misafirId, istek.odaId(), istek.girisTarihi(),
+        Map<String, Object> sonuc = storedProcedureRepository.rezervasyonOlustur(misafirId, istek.odaId(), istek.girisTarihi(),
                 istek.cikisTarihi(), istek.kisiSayisi(), istek.kampanyaKodu());
+        epostaService.rezervasyonBilgisi(sonuc); // misafire rezervasyon bilgisi e-postası
+        return sonuc;
     }
 
     @Transactional//Rezervasyon için Check-in kaydı açar.

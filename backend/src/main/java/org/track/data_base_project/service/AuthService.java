@@ -15,6 +15,8 @@ import org.track.data_base_project.repository.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,17 +26,32 @@ public class AuthService {
     private final MisafirRepository misafirRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtEncoder jwtEncoder;
+    private final EpostaService epostaService;
 
     public TokenYaniti giris(GirisIstegi istek) {
         Kullanici kullanici = kullaniciRepository.findByEposta(istek.eposta())
                 .filter(k -> bcryptSiniriIcinde(istek.sifre()) && passwordEncoder.matches(istek.sifre(), k.getSifre()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-posta veya şifre hatalı"));
+        if (!kullanici.getEpostaOnayli()) { // şifre doğru ama e-postadaki onay linkine henüz tıklanmamış
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "E-posta adresinizi onaylamadan giriş yapamazsınız");
+        }
         return tokenUret(kullanici);
     }
 
+    // kayıtta token verilmez: misafir önce e-postadaki linkle hesabını onaylar, sonra giriş yapar
+    @Transactional // misafirKaydet aynı sınıftan çağrıldığı için transaction burada açılır
+    public Map<String, String> kayit(KayitIstegi istek) {
+        misafirKaydet(istek);
+        return Map.of("mesaj", "Hesabınız oluşturuldu. E-postanıza gelen linke tıklayarak hesabınızı onaylayın.");
+    }
+
     @Transactional
-    public TokenYaniti kayit(KayitIstegi istek) {
-        return tokenUret(misafirKaydet(istek).getKullanici());
+    public String epostaOnayla(String kod) { // linke bir kez tıklanır, kod silinir ve hesap kalıcı onaylı olur
+        Kullanici kullanici = kullaniciRepository.findByOnayKodu(kod)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Onay linki geçersiz veya daha önce kullanılmış"));
+        kullanici.setEpostaOnayli(true);
+        kullanici.setOnayKodu(null);
+        return "Hesabınız onaylandı, giriş yapabilirsiniz.";
     }
 
     // misafirin kendi kaydı ve resepsiyonun yüz yüze gelen misafiri kaydetmesi bunu kullanır
@@ -46,10 +63,14 @@ public class AuthService {
         if (kullaniciRepository.existsByEposta(istek.eposta())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Bu e-posta zaten kayıtlı");
         }
-        Kullanici kullanici = kullaniciRepository.save(
-                new Kullanici(istek.eposta(), passwordEncoder.encode(istek.sifre()), Kullanici.Rol.misafir));
-        return misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
+        Kullanici yeni = new Kullanici(istek.eposta(), passwordEncoder.encode(istek.sifre()), Kullanici.Rol.misafir);
+        yeni.setEpostaOnayli(false); // e-postadaki linke tıklanınca onaylanır
+        yeni.setOnayKodu(UUID.randomUUID().toString());
+        Kullanici kullanici = kullaniciRepository.save(yeni);
+        Misafir misafir = misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
                 istek.dogumTarihi(), istek.ad(), istek.soyad(), 0));
+        epostaService.hesapOnayi(kullanici, istek.ad()); // "hesabınız oluşturuldu" + onay linki
+        return misafir;
     }
 
     // BCrypt 72 bayttan uzun şifrede hata fırlatır (500); Türkçe harf 2 bayt olduğu için karakter değil bayt sayılır
