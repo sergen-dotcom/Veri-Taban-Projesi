@@ -110,24 +110,28 @@ CREATE PROCEDURE sp_fiyat_teklifi(
     OUT p_ham_fiyat DECIMAL(10, 2),
     OUT p_indirim_orani DECIMAL(5, 2),
     OUT p_toplam_fiyat DECIMAL(10, 2),
-    OUT p_kampanya_id INT
+    OUT p_kampanya_id INT,
+    OUT p_erken_indirim DECIMAL(5, 2), -- indirimlerin tek tek oranları, misafire kırılım olarak gösterilir
+    OUT p_uzun_indirim DECIMAL(5, 2),
+    OUT p_sadakat_indirim DECIMAL(5, 2),
+    OUT p_kampanya_indirim DECIMAL(5, 2)
 )
 BEGIN
-    DECLARE v_erken_rezervasyon DECIMAL(5, 2) DEFAULT IF(DATEDIFF(p_giris_tarihi, CURDATE()) >= 60, 15, 0); -- 60 gün önceden %15
-    DECLARE v_uzun_konaklama DECIMAL(5, 2) DEFAULT IF(DATEDIFF(p_cikis_tarihi, p_giris_tarihi) >= 7, 10, 0); -- 7 gece ve üstü %10
-    DECLARE v_sadakat DECIMAL(5, 2) DEFAULT 0;
-    DECLARE v_kampanya DECIMAL(5, 2) DEFAULT 0;
+    SET p_erken_indirim = IF(DATEDIFF(p_giris_tarihi, CURDATE()) >= 60, 15, 0); -- 60 gün önceden %15
+    SET p_uzun_indirim = IF(DATEDIFF(p_cikis_tarihi, p_giris_tarihi) >= 7, 10, 0); -- 7 gece ve üstü %10
+    SET p_sadakat_indirim = 0;
+    SET p_kampanya_indirim = 0;
 
     SELECT fn_oda_fiyati_hesapla(oda_tipi_id, p_giris_tarihi, p_cikis_tarihi)
     INTO p_ham_fiyat
     FROM Oda
     WHERE id = p_oda_id;
 
-    SELECT indirim_orani INTO v_sadakat FROM v_misafir_sadakat WHERE misafir_id = p_misafir_id;
+    SELECT indirim_orani INTO p_sadakat_indirim FROM v_misafir_sadakat WHERE misafir_id = p_misafir_id;
 
     IF p_kampanya_kodu IS NOT NULL THEN
         SELECT id, indirim_orani
-        INTO p_kampanya_id, v_kampanya
+        INTO p_kampanya_id, p_kampanya_indirim
         FROM Kampanya
         WHERE kod = p_kampanya_kodu
           AND CURDATE() BETWEEN baslangic_tarihi AND bitis_tarihi
@@ -139,12 +143,13 @@ BEGIN
         END IF;
     END IF;
 
-    SET p_indirim_orani = LEAST(v_erken_rezervasyon + v_uzun_konaklama + v_sadakat + v_kampanya, 50); -- toplam indirim en fazla %50
+    SET p_indirim_orani = LEAST(p_erken_indirim + p_uzun_indirim + p_sadakat_indirim + p_kampanya_indirim, 50); -- toplam indirim en fazla %50
     SET p_toplam_fiyat = ROUND(p_ham_fiyat * (100 - p_indirim_orani) / 100, 2);
 END //
 -- Rezervasyon yapılmadan önce misafire gösterilecek fiyatı hesaplar.
 -- İndirimler toplanır: erken rezervasyon + uzun konaklama + sadakat seviyesi (v_misafir_sadakat) + kampanya kodu.
--- Kullanım: CALL sp_fiyat_teklifi(4, '2027-03-10', '2027-03-17', 6, 'KTU2026', @ham, @oran, @toplam, @kampanya); SELECT @ham, @oran, @toplam;
+-- Kullanım: CALL sp_fiyat_teklifi(4, '2027-03-10', '2027-03-17', 6, 'KTU2026', @ham, @oran, @toplam, @kampanya, @erken, @uzun, @sadakat, @kod);
+--           SELECT @ham, @oran, @toplam, @erken, @uzun, @sadakat, @kod;
 
 
 DROP PROCEDURE IF EXISTS sp_rezervasyon_olustur//
@@ -162,6 +167,7 @@ BEGIN
     DECLARE v_ham_fiyat, v_toplam_fiyat DECIMAL(10, 2);
     DECLARE v_indirim_orani DECIMAL(5, 2);
     DECLARE v_kampanya_id INT;
+    DECLARE v_erken, v_uzun, v_sadakat, v_kod DECIMAL(5, 2); -- teklifin indirim kırılımı, burada kullanılmıyor
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -181,12 +187,13 @@ BEGIN
     -- sonra çakışma trigger'ı ilk rezervasyonu görüp ikinciyi engeller. kilit olmasa ikisi de aynı anda kontrolden geçebilirdi.
 
     CALL sp_fiyat_teklifi(p_oda_id, p_giris_tarihi, p_cikis_tarihi, p_misafir_id, p_kampanya_kodu,
-                          v_ham_fiyat, v_indirim_orani, v_toplam_fiyat, v_kampanya_id);
+                          v_ham_fiyat, v_indirim_orani, v_toplam_fiyat, v_kampanya_id, v_erken, v_uzun, v_sadakat, v_kod);
 
-    INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, anlasilan_fiyat, indirim_orani, kampanya_id)
+    INSERT INTO Rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, anlasilan_fiyat, indirim_orani, kampanya_id, durum)
     VALUES (p_misafir_id, p_oda_id, p_giris_tarihi, p_cikis_tarihi, p_kisi_sayisi,
-            ROUND(v_toplam_fiyat / DATEDIFF(p_cikis_tarihi, p_giris_tarihi), 2), v_indirim_orani, v_kampanya_id);
+            ROUND(v_toplam_fiyat / DATEDIFF(p_cikis_tarihi, p_giris_tarihi), 2), v_indirim_orani, v_kampanya_id, 'onaylı');
     -- çakışma, kapasite ve kampanya trigger'ları burda çalışır, biri hata verirse her şey geri alınır
+    -- rezervasyon direkt 'onaylı' açılır: online yapan misafir resepsiyon onayı beklemez, yüz yüzede resepsiyon zaten kendisi açar
 
     SET v_rezervasyon_id = LAST_INSERT_ID();
 
@@ -371,8 +378,9 @@ DELIMITER ;
 -- SELECT @oda AS oda_tutari, @hizmet AS hizmet_tutari, @toplam AS toplam_tutar;
 
 -- 3b. Fiyat teklifi (Hakan Aydın Platin %15 + kampanya %10 + uzun konaklama %10)
--- CALL sp_fiyat_teklifi(4, '2027-03-10', '2027-03-17', 6, 'KTU2026', @ham, @oran, @toplam, @kampanya);
--- SELECT @ham AS ham_fiyat, @oran AS indirim_orani, @toplam AS toplam_fiyat, @kampanya AS kampanya_id;
+-- CALL sp_fiyat_teklifi(4, '2027-03-10', '2027-03-17', 6, 'KTU2026', @ham, @oran, @toplam, @kampanya, @erken, @uzun, @sadakat, @kod);
+-- SELECT @ham AS ham_fiyat, @oran AS indirim_orani, @toplam AS toplam_fiyat, @kampanya AS kampanya_id,
+--        @erken AS erken_rezervasyon, @uzun AS uzun_konaklama, @sadakat AS sadakat, @kod AS kampanya;
 
 -- 3c. Rezervasyon oluşturma (indirim oranı saklanır, kampanya kullanım sayısı artar)
 -- CALL sp_rezervasyon_olustur(6, 4, '2027-03-10', '2027-03-17', 2, 'KTU2026');

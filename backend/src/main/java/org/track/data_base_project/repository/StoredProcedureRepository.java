@@ -43,7 +43,7 @@ public class StoredProcedureRepository {
     // OUT parametreleri aynı bağlantıda okunur; @değişken + ayrı SELECT havuzdan farklı bağlantıya düşüp NULL/başkasının sonucunu okuyabiliyordu
     public Map<String, Object> fiyatTeklifiAl(Integer odaId, LocalDate giris, LocalDate cikis, Integer misafirId, String kampanyaKodu) {//Erken rezervasyon , uzun konaklama, sadakat ve kampanya indirimlerini hesaplar.
         return jdbcTemplate.execute((ConnectionCallback<Map<String, Object>>) baglanti -> {
-            try (CallableStatement cs = baglanti.prepareCall("{CALL sp_fiyat_teklifi(?, ?, ?, ?, ?, ?, ?, ?, ?)}")) {
+            try (CallableStatement cs = baglanti.prepareCall("{CALL sp_fiyat_teklifi(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}")) {
                 cs.setObject(1, odaId);
                 cs.setDate(2, Date.valueOf(giris));
                 cs.setDate(3, Date.valueOf(cikis));
@@ -53,12 +53,19 @@ public class StoredProcedureRepository {
                 cs.registerOutParameter(7, Types.DECIMAL);
                 cs.registerOutParameter(8, Types.DECIMAL);
                 cs.registerOutParameter(9, Types.INTEGER);
+                for (int i = 10; i <= 13; i++) cs.registerOutParameter(i, Types.DECIMAL); // indirim kırılımı
                 cs.execute();
                 Map<String, Object> sonuc = new LinkedHashMap<>(); // kampanyaId NULL olabilir, Map.of kabul etmez
                 sonuc.put("hamFiyat", cs.getBigDecimal(6));
-                sonuc.put("indirimOrani", cs.getBigDecimal(7));
+                sonuc.put("indirimOrani", cs.getBigDecimal(7)); // toplam, en fazla %50
                 sonuc.put("toplamFiyat", cs.getBigDecimal(8));
                 sonuc.put("kampanyaId", cs.getObject(9));
+                Map<String, Object> indirimler = new LinkedHashMap<>(); // yüzde olarak tek tek indirimler
+                indirimler.put("erkenRezervasyon", cs.getBigDecimal(10));
+                indirimler.put("uzunKonaklama", cs.getBigDecimal(11));
+                indirimler.put("sadakat", cs.getBigDecimal(12));
+                indirimler.put("kampanya", cs.getBigDecimal(13));
+                sonuc.put("indirimler", indirimler);
                 return sonuc;
             }
         });
@@ -107,6 +114,10 @@ public class StoredProcedureRepository {
 
     public List< Map< String, Object >> odaGuncelDurumListesi() {//odaların anlık durumu ve son temizlik zamanlarını çeker
         return jdbcTemplate.query("SELECT * FROM v_oda_guncel_durum ORDER BY oda_no", SATIR); //Oda numarasına göre sıralı döner
+    }
+
+    public Map<String, Object> misafirPuanBilgisi(Integer misafirId) {//tek misafirin puanı, sadakat seviyesi ve seviyenin indirim oranı
+        return jdbcTemplate.queryForMap("SELECT toplam_puan, seviye, indirim_orani FROM v_misafir_sadakat WHERE misafir_id = ?", misafirId);
     }
 
     public List< Map< String, Object >> misafirSadakatListesi() {//misafirlerin sadakat seviyelerini çeker.
