@@ -246,7 +246,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eposta\": \"{{yeni_eposta}}\",\n  \"sifre\": \"sifre123\",\n  \"ad\": \"Yeni\",\n  \"soyad\": \"Misafir\",\n  \"dogumTarihi\": \"1995-01-01\",\n  \"telefon\": \"05551112233\",\n  \"tcPasaport\": \"11111111111\"\n}",
+              "raw": "{\n  \"eposta\": \"{{yeni_eposta}}\",\n  \"sifre\": \"sifre123\",\n  \"ad\": \"Yeni\",\n  \"soyad\": \"Misafir\",\n  \"dogumTarihi\": \"1995-01-01\",\n  \"kvkkOnay\": true,\n  \"telefon\": \"05551112233\",\n  \"tcPasaport\": \"11111111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -278,7 +278,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eposta\": \"{{yeni_eposta}}\",\n  \"sifre\": \"sifre123\",\n  \"ad\": \"Yeni\",\n  \"soyad\": \"Misafir\",\n  \"dogumTarihi\": \"1995-01-01\"\n}",
+              "raw": "{\n  \"eposta\": \"{{yeni_eposta}}\",\n  \"sifre\": \"sifre123\",\n  \"ad\": \"Yeni\",\n  \"soyad\": \"Misafir\",\n  \"dogumTarihi\": \"1995-01-01\",\n  \"kvkkOnay\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -339,6 +339,37 @@
             "url": "{{base_url}}/api/auth/onay?kod=gecersiz-kod",
             "auth": {
               "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "1.10 KVKK onayı olmadan kayıt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/auth/kayit",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eposta\": \"kvkk.red@test.com\",\n  \"sifre\": \"sifre123\",\n  \"ad\": \"Kvkk\",\n  \"soyad\": \"Red\",\n  \"dogumTarihi\": \"1995-01-01\",\n  \"kvkkOnay\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -831,6 +862,67 @@
               ]
             }
           }
+        },
+        {
+          "name": "2.15 Kendi kişisel verileri (KVKK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"kendi e-postası\", () => pm.expect(j.eposta).to.eql(\"ayse.demir@gmail.com\"));",
+                  "pm.test(\"şifre dönmüyor\", () => pm.expect(\"sifre\" in j).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/misafir/bilgilerim",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_misafir}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2.16 Yetkisiz bilgi sorgusu (resepsiyon)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/misafir/bilgilerim",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resepsiyon}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -877,7 +969,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eposta\": \"{{yuz_eposta}}\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"Yüz\",\n  \"soyad\": \"Yüze\",\n  \"dogumTarihi\": \"1990-05-05\",\n  \"telefon\": \"05550000000\",\n  \"tcPasaport\": \"12345678901\"\n}",
+              "raw": "{\n  \"eposta\": \"{{yuz_eposta}}\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"Yüz\",\n  \"soyad\": \"Yüze\",\n  \"dogumTarihi\": \"1990-05-05\",\n  \"kvkkOnay\": true,\n  \"telefon\": \"05550000000\",\n  \"tcPasaport\": \"12345678901\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -916,7 +1008,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eposta\": \"{{yuz_eposta}}\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"Yüz\",\n  \"soyad\": \"Yüze\",\n  \"dogumTarihi\": \"1990-05-05\"\n}",
+              "raw": "{\n  \"eposta\": \"{{yuz_eposta}}\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"Yüz\",\n  \"soyad\": \"Yüze\",\n  \"dogumTarihi\": \"1990-05-05\",\n  \"kvkkOnay\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1066,6 +1158,96 @@
           }
         },
         {
+          "name": "3.22 Resepsiyon kendi bilgileri (KVKK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"kendi bilgileri\", () => pm.expect([j.eposta, j.rol, !!j.iseGirisTarihi, !!j.gorev]).to.eql([\"selin.aksoy@otel.com\", \"resepsiyon\", true, true]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/resepsiyon/bilgilerim",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_resepsiyon}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.23 Yönetici kendi bilgileri (KVKK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"kendi bilgileri\", () => pm.expect([pm.response.json().eposta, pm.response.json().rol]).to.eql([\"ahmet.celik@otel.com\", \"yonetici\"]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/resepsiyon/bilgilerim",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_yonetici}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3.24 Misafir personel bilgisi isteyemez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"durum 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/resepsiyon/bilgilerim",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_misafir}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "3.17 Yetkisiz misafir kaydı (misafir token)",
           "event": [
             {
@@ -1094,7 +1276,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eposta\": \"x@mail.com\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"X\",\n  \"soyad\": \"Y\",\n  \"dogumTarihi\": \"1990-05-05\"\n}",
+              "raw": "{\n  \"eposta\": \"x@mail.com\",\n  \"sifre\": \"gecici1\",\n  \"ad\": \"X\",\n  \"soyad\": \"Y\",\n  \"dogumTarihi\": \"1990-05-05\",\n  \"kvkkOnay\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

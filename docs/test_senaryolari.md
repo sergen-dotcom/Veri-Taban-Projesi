@@ -18,6 +18,7 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 1.7 | Onaylanmamış hesapla giriş | 1.4'teki hesapla, linke tıklamadan giriş | 403, `E-posta adresinizi onaylamadan giriş yapamazsınız` (şifre yanlışsa yine 401) | Geçti |
 | 1.8 | Geçersiz onay linki | `GET /api/auth/onay?kod=yanlis-kod` | 404, `Onay linki geçersiz veya daha önce kullanılmış` | Geçti |
 | 1.9 | Hesap onayı | E-postadaki linke tıkla, sonra giriş yap | 200; `eposta_onayli` = 1, kod silinir, giriş token döner; aynı link ikinci kez 404 | Geçti |
+| 1.10 | KVKK onayı olmadan kayıt | Kayıtta `kvkkOnay` = false veya hiç gönderilmez | 400; `Kullanici` ve `Misafir` oluşmaz. Onaylı kayıtta onay anı `Misafir.kvkk_onay_zamani`'na yazılır | Geçti |
 
 ## 2. Rezervasyon
 
@@ -36,7 +37,9 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 2.11 | Misafir kendi puanı | Misafir: `GET /api/misafir/puan` | Toplam puan, sadakat seviyesi ve seviyenin indirim oranı döner | Geçti (6161 puan, Platin, %15) |
 | 2.12 | Yetkisiz puan sorgusu | Resepsiyon token'ıyla misafir puanı | 403 | Geçti |
 | 2.13 | Rezervasyon e-postası | Misafir: online rezervasyon | Misafire rezervasyon no, oda, tarihler, kişi, indirim ve toplam tutarı içeren "Rezervasyonunuz onaylandı" e-postası gider | Geçti |
-| 2.14 | E-posta gönderilemezse | Mail sunucusuna ulaşılamıyorken rezervasyon | Rezervasyon yine oluşur (201), hata sadece loga yazılır | Geçti |
+| 2.14 | E-posta gönderilemezse | Mail sunucusuna ulaşılamıyorken rezervasyon | Rezervasyon yine oluşur (201), hata sadece loga yazılır (e-posta adresi maskeli, ör. `a***@gmail.com`) | Geçti |
+| 2.15 | Kendi kişisel verileri (KVKK) | Misafir: `GET /api/misafir/bilgilerim` | 200; ad, soyad, e-posta, telefon, doğum tarihi, TC/pasaport, puan ve KVKK onay zamanı döner; şifre dönmez | Geçti |
+| 2.16 | Yetkisiz bilgi sorgusu | Resepsiyon token'ıyla `GET /api/misafir/bilgilerim` | 403 | Geçti |
 
 ## 3. Check-in, Ek Hizmet ve Check-out
 
@@ -63,6 +66,9 @@ Test hesapları (şifre: `password`): yönetici `ahmet.celik@otel.com`, resepsiy
 | 3.19 | Tutarda puan bilgisi | Puanı olan misafirin açık konaklaması, tutar | `misafirPuani` misafirin puanı, `kullanilabilirPuan` = puan ile tutarın küçüğü (1 puan = 1 TL); misafir kullanmak isterse check-out'ta `kullanilacakPuan` gönderilir | Geçti (7960 TL, 80 puan, 80 kullanılabilir) |
 | 3.20 | Yüz yüze kayıtta e-posta | 3.11 gibi resepsiyon misafir kaydeder | Misafire onay linkli "Hesabınız oluşturuldu" e-postası gider | Geçti |
 | 3.21 | Yüz yüze rezervasyonda e-posta | 3.15 gibi resepsiyon rezervasyon açar | Misafire "Rezervasyonunuz onaylandı" e-postası gider | Geçti |
+| 3.22 | Resepsiyon kendi bilgileri (KVKK) | Resepsiyon: `GET /api/resepsiyon/bilgilerim` | 200; ad, soyad, e-posta, rol, görev ve işe giriş tarihi döner; şifre dönmez | Geçti |
+| 3.23 | Yönetici kendi bilgileri (KVKK) | Yönetici: `GET /api/resepsiyon/bilgilerim` | 200; yöneticinin kendi personel bilgileri döner | Geçti |
+| 3.24 | Misafir personel bilgisi isteyemez | Misafir token'ıyla `GET /api/resepsiyon/bilgilerim` | 403 | Geçti |
 
 ## 4. İşlem Logu, View'lar ve Rapor
 
