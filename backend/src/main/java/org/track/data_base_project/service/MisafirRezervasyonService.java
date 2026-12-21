@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;//HTTP hata kodları için kullanıl�
 import org.springframework.stereotype.Service;//spring service anotasyonudur
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;//kayıt bulunamadığında http hatası fırlatır
+import org.track.data_base_project.dto.MisafirBilgileri;
 import org.track.data_base_project.dto.RezervasyonIstegi;//Rezervasyon oluşturma dtosu
 import org.track.data_base_project.dto.RezervasyonYaniti;
 import org.track.data_base_project.entity.Misafir;//misafir entity sınıfıdr
@@ -67,6 +68,11 @@ public class MisafirRezervasyonService {
     public List<RezervasyonYaniti> kendiRezervasyonlarim(Integer kullaniciId){//giriş yapan misafirin geçmiş ve aktif tüm rezervasyonlarını listeler
         Misafir misafir = misafirGetir(kullaniciId);
         return rezervasyonRepository.findByMisafir_Id(misafir.getId()).stream().map(RezervasyonYaniti::from).toList();//entity yerine DTO: şifre hash'i JSON'a sızmaz
+    }
+
+    @Transactional(readOnly = true) // e-posta için Kullanici (lazy) okunur
+    public MisafirBilgileri bilgilerim(Integer kullaniciId){//KVKK: misafirin kendi kişisel verileri
+        return MisafirBilgileri.from(misafirGetir(kullaniciId));
     }
 
     public Map<String, Object> puanBilgisi(Integer kullaniciId){//misafirin toplam puanı, sadakat seviyesi ve seviyenin rezervasyon indirimi

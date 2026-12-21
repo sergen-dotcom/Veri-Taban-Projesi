@@ -14,6 +14,7 @@ import org.track.data_base_project.dto.KonaklamaHizmetIstegi;
 import org.track.data_base_project.dto.KonaklamaHizmetYaniti;
 import org.track.data_base_project.dto.KonaklamaYaniti;
 import org.track.data_base_project.dto.MisafirYaniti;
+import org.track.data_base_project.dto.PersonelYaniti;
 import org.track.data_base_project.dto.RezervasyonIstegi;
 import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.service.ResepsiyonService;
@@ -26,6 +27,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ResepsiyonController {
     private final ResepsiyonService resepsiyonService;//Resepsiyon operasyon servisi
+
+    @GetMapping("/bilgilerim")//KVKK bilgi alma hakkı: resepsiyon ve yönetici kendi personel bilgilerini görür
+    public PersonelYaniti bilgilerim(@AuthenticationPrincipal Jwt jwt) {
+        return resepsiyonService.bilgilerim(Integer.parseInt(jwt.getSubject()));
+    }
 
     // yüz yüze gelen misafir için: misafiri bul ya da kaydet, boş oda ara, rezervasyonu aç (direkt 'onaylı')
     @GetMapping("/misafirler")

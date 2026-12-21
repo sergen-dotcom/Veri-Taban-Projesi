@@ -56,6 +56,7 @@ CREATE TABLE Misafir (
     dogum_tarihi DATE NOT NULL,
     ad VARCHAR(50) NOT NULL,
     soyad VARCHAR(50) NOT NULL,
+    kvkk_onay_zamani DATETIME, -- KVKK aydınlatma metninin onaylandığı an (açık rıza kaydı); örnek verideki eski kayıtlarda boş
     toplam_puan INT DEFAULT 0, -- total puan anlık belirsiz ama kullanıcının otelde kaldıkça puan toplayıp indirim kazanmasını sağlayan  bi sistem düşünüyorum.
     CONSTRAINT fk_misafir_user FOREIGN KEY (kullanici_id) REFERENCES  Kullanici(id) ON DELETE CASCADE
 )ENGINE=InnoDB; -- constraint line'ı burda kullanıcı tablosundaki bir id silindiğinde a.k.a kullanıcı_id otomatik bu tablodanda silecek.

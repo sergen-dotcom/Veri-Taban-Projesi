@@ -12,5 +12,7 @@ public record KayitIstegi(
         @NotBlank @Size(max = 50) String soyad,
         @NotNull @Past LocalDate dogumTarihi,
         @Size(max = 20) String telefon,
-        @Size(max = 20) String tcPasaport) {
+        @Size(max = 20) String tcPasaport,
+        @NotNull(message = "KVKK aydınlatma metnini onaylamanız gerekir")
+        @AssertTrue(message = "KVKK aydınlatma metnini onaylamanız gerekir") Boolean kvkkOnay) { // açık rıza olmadan kayıt açılmaz
 }

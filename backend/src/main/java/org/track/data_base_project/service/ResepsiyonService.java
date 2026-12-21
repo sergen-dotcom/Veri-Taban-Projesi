@@ -12,6 +12,7 @@ import org.track.data_base_project.dto.KonaklamaHizmetIstegi;// Ek hizmet istek 
 import org.track.data_base_project.dto.KonaklamaHizmetYaniti;// yanıt DTO'ları: entity yerine döner, şifre hash'i sızmaz
 import org.track.data_base_project.dto.KonaklamaYaniti;
 import org.track.data_base_project.dto.MisafirYaniti;
+import org.track.data_base_project.dto.PersonelYaniti;
 import org.track.data_base_project.dto.RezervasyonIstegi;
 import org.track.data_base_project.dto.TemizlikGoreviYaniti;
 import org.track.data_base_project.entity.*;//Konaklama , Rezervasyon , EkHizmet , KonaklamaHizmeti , TemizlikGorevleri , Kullanici
@@ -38,6 +39,12 @@ public class ResepsiyonService {
 
     // yüz yüze gelen misafir: resepsiyon misafiri bulur ya da kaydeder, boş odayı arar ve rezervasyonu açar.
     // online rezervasyon gibi direkt 'onaylı' oluşur (sp_rezervasyon_olustur), ayrıca onay adımı yoktur.
+    @Transactional(readOnly = true) // KVKK: resepsiyon/yönetici kendi personel bilgilerini görür (görev, işe giriş tarihi)
+    public PersonelYaniti bilgilerim(Integer kullaniciId) {
+        return PersonelYaniti.from(personelRepository.findByKullanici_Id(kullaniciId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Personel profili bulunamadı")));
+    }
+
     @Transactional(readOnly = true)
     public List<MisafirYaniti> misafirleriListele() {
         return misafirRepository.findAll().stream().map(MisafirYaniti::from).toList();

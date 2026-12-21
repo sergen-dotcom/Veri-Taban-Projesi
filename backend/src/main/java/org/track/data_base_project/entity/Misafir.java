@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Setter;
 import lombok.Getter;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 
 @Entity //ORM objesi yapar. hibernate e Veri tabanı ile ilişkili olduğunu söyler. ("Yani Service veya Controller gibi mantık/işlem sınıfı değil doğrudan veritabanındaki bir tabloyu modelleyen/temsil eden sınıftır.)
@@ -39,6 +40,9 @@ public class Misafir {
 
     @Column (name = "soyad", nullable = false ,length = 50)// misafirin soyadı
     private String soyad;
+
+    @Column(name = "kvkk_onay_zamani") // KVKK aydınlatma metninin onaylandığı an (açık rıza kaydı)
+    private LocalDateTime kvkkOnayZamani;
 
     @Column(name = "toplam_puan", insertable = false, updatable = false) // sadakat puanı, trigger yönetir
     private Integer toplamPuan=0; // toplamPuan = 0 yazmamızın sebebi toplamPuanın Integer bir nesne olmasıdır eğer bir değer girmezsek varsayılan değer olarak java null değerini koyar.

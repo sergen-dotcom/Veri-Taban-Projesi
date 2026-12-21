@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus; // 201 Created durum kodunu döndür
 import org.springframework.security.core.annotation.AuthenticationPrincipal; //JWT token bilgisine doğrudan erişim sağlar
 import org.springframework.security.oauth2.jwt.Jwt; // çözümlenmiş JWT nesnesi
 import org.springframework.web.bind.annotation.*; // @RestController , @GetMapping , @PostMapping vb. anotasyonlar
+import org.track.data_base_project.dto.MisafirBilgileri;
 import org.track.data_base_project.dto.RezervasyonIstegi; // Rezervasyon oluşturma DTO su
 import org.track.data_base_project.dto.RezervasyonYaniti; //Rezervasyon yanıt DTO su
 import org.track.data_base_project.service.MisafirRezervasyonService; //İş mantığı servisi
@@ -65,6 +66,11 @@ public class MisafirRezervasyonController {
     public List<RezervasyonYaniti> kendiRezervasyonlarim(@AuthenticationPrincipal Jwt jwt){
         Integer kullaniciId = Integer.parseInt(jwt.getSubject());
         return misafirRezervasyonService.kendiRezervasyonlarim(kullaniciId);
+    }
+
+    @GetMapping("/bilgilerim")//KVKK bilgi alma hakkı: misafirin kendi kişisel verileri
+    public MisafirBilgileri bilgilerim(@AuthenticationPrincipal Jwt jwt){
+        return misafirRezervasyonService.bilgilerim(Integer.parseInt(jwt.getSubject()));
     }
 
     @GetMapping("/puan")//misafirin kendi puanı, sadakat seviyesi ve indirim oranı

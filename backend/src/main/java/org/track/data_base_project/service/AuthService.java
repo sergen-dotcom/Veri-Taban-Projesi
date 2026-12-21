@@ -14,6 +14,7 @@ import org.track.data_base_project.repository.*;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
@@ -67,8 +68,10 @@ public class AuthService {
         yeni.setEpostaOnayli(false); // e-postadaki linke tıklanınca onaylanır
         yeni.setOnayKodu(UUID.randomUUID().toString());
         Kullanici kullanici = kullaniciRepository.save(yeni);
-        Misafir misafir = misafirRepository.save(new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
-                istek.dogumTarihi(), istek.ad(), istek.soyad(), 0));
+        Misafir yeniMisafir = new Misafir(kullanici, istek.tcPasaport(), istek.telefon(),
+                istek.dogumTarihi(), istek.ad(), istek.soyad(), 0);
+        yeniMisafir.setKvkkOnayZamani(LocalDateTime.now()); // açık rızanın ne zaman verildiği saklanır
+        Misafir misafir = misafirRepository.save(yeniMisafir);
         epostaService.hesapOnayi(kullanici, istek.ad()); // "hesabınız oluşturuldu" + onay linki
         return misafir;
     }

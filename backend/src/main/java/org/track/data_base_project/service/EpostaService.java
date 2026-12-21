@@ -58,7 +58,7 @@ public class EpostaService {
     // e-posta gönderilemese de kayıt/rezervasyon iptal olmaz, sadece loga yazılır
     private void gonder(String alici, String konu, String metin) {
         if (gonderen.isBlank()) {
-            log.info("MAIL_USERNAME boş, e-posta gönderilmedi. Alıcı: {} | Konu: {}\n{}", alici, konu, metin);
+            log.info("MAIL_USERNAME boş, e-posta gönderilmedi. Alıcı: {} | Konu: {}", maskele(alici), konu); // KVKK: adres maskeli, içerik (onay linki) loga yazılmaz
             return;
         }
         try {
@@ -69,7 +69,13 @@ public class EpostaService {
             mesaj.setText(metin);
             mailSender.send(mesaj);
         } catch (MailException e) {
-            log.warn("E-posta gönderilemedi. Alıcı: {} | Hata: {}", alici, e.getMessage());
+            log.warn("E-posta gönderilemedi. Alıcı: {} | Hata: {}", maskele(alici), e.getMessage());
         }
+    }
+
+    // ornek@gmail.com -> o***@gmail.com
+    static String maskele(String eposta) {
+        int at = eposta.indexOf('@');
+        return at < 1 ? "***" : eposta.charAt(0) + "***" + eposta.substring(at);
     }
 }
